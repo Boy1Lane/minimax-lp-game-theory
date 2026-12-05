@@ -1,0 +1,44 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% Tránh xung đột macro \proof giữa IEEEtran và amsthm
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsmath,amssymb,amsthm}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{cite}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\input{macros}
+
+\title{Quy hoạch Tuyến tính và Lý thuyết Trò chơi: Định lý Minimax, Thuật toán Simplex và Mở rộng Bimatrix LCP}
+
+\author{
+\IEEEauthorblockN{Thành viên 1\IEEEauthorrefmark{1}, Thành viên 2\IEEEauthorrefmark{2}, Thành viên 3\IEEEauthorrefmark{3}, Thành viên 4\IEEEauthorrefmark{4}, Thành viên 5\IEEEauthorrefmark{5}}
+\IEEEauthorblockA{Nhóm 5 --- Seminar Quy hoạch Tuyến tính (Tham khảo: R. J. Vanderbei, Chương 11)\\
+\IEEEauthorrefmark{1}Nền tảng LP \& Minimax, \IEEEauthorrefmark{2}Simplex \& Dominance, \IEEEauthorrefmark{3}Kuhn Poker, \IEEEauthorrefmark{4}Trò chơi Cổ điển, \IEEEauthorrefmark{5}Bimatrix \& LCP}
+}
+
+\begin{document}
+\maketitle
+
+\input{sections/sec1_intro}
+\input{sections/sec2_foundations}
+\input{sections/sec3_algorithms}
+\input{sections/sec4_kuhn_poker}
+\input{sections/sec5_classic_benchmarks}
+\input{sections/sec6_bimatrix_lcp}
+\input{sections/sec7_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{bib/m1,bib/m2,bib/m3,bib/m4,bib/m5}
+
+\end{document}
