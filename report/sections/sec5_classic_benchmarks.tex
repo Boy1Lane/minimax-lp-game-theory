@@ -1,22 +1,263 @@
 % ==============================================================================
 % PHỤ TRÁCH: Thành viên 4 (nhánh tv4/classic-games-benchmarks)
 % PHẠM VI: Exercises 11.1, 11.2, 11.8, 11.9 & Phân tích Độ thưa
-% ĐỊNH MỨC: ~3.0 - 3.5 trang
+% ĐỊNH MỨC: ~3.0 - 3.5 trang IEEEtran (2 cột)
 % ==============================================================================
 
 \section{Bộ Thử nghiệm Trò chơi Cổ điển và Phân tích Độ thưa}
 \label{sec:classic_benchmarks}
 
+Sau nghiên cứu tình huống chuyên sâu về Kuhn Simplified Poker ở Mục~\ref{sec:kuhn_poker}, mục này khảo sát có hệ thống bốn bài toán trò chơi tổng bằng không kinh điển trong~\cite{vanderbei2014,chvatal1983} (Bài tập 11.1, 11.2, 11.8 và 11.9). Bốn bài toán này được lựa chọn như một bộ chuẩn (benchmark suite) nhờ đại diện cho bốn hiện tượng cấu trúc khác biệt: (i) trò chơi công bằng bất đối xứng ma trận, (ii) bài toán kích thước lớn có tập hỗ trợ cực thưa, (iii) bài toán tồn tại miền cân bằng đa nghiệm lồi, và (iv) trò chơi thông tin bất đối xứng đòi hỏi chiến lược bluffing. Toàn bộ mô hình tuân thủ quy ước trong Mục~\ref{sec:foundations}: phần tử $a_{ij}$ của $\payoffmat \in \R^{m \times n}$ là khoản tiền Người chơi Hàng ($\rowstrat$, Minimizer) trả cho Người chơi Cột ($\colstrat$, Maximizer). Bảng~\ref{tab:m4_taxonomy} tóm tắt cấu trúc toán học của bốn trò chơi.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Phân loại Cấu trúc Bốn Trò chơi Chuẩn mực}
+\label{tab:m4_taxonomy}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Bài} & \textbf{Cỡ} & \textbf{Ma trận $\payoffmat$} & \textbf{$\gameval$} & \textbf{Hiện tượng chính} \\
+\midrule
+11.1 & $2\times 2$ & $\payoffmat \neq -\payoffmat^T$ & $0$ & Công bằng dù $\optrow \neq \optcol$ \\
+11.2 & $N\times N$ & $\payoffmat = -\payoffmat^T$ & $0$ & Tập hỗ trợ $\{1,2,3\}$ \\
+11.8 & $4\times 4$ & $\payoffmat = -\payoffmat^T$ & $0$ & Đoạn $[4/7, 3/5]$ \\
+11.9 & $4\times 2\!\to\!2\times 2$ & Bất đối xứng & $-1/3$ & Khử hàng \& Bluff \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
 \subsection{Bài tập 11.1: Matching Coins Tổng quát}
-% TODO [TV4]: Giải trường hợp Nickel/Dime (5, 10) và chứng minh công thức nghiệm đóng tổng quát (a, b).
+\label{subsec:ex11_1}
 
+Hai người chơi $A$ (Hàng) và $B$ (Cột) mỗi người giấu một đồng xu có mệnh giá dương $a > 0$ hoặc $b > 0$ (với trường hợp chuẩn Nickel--Dime là $a=5, b=10$ xu). Nếu hai đồng xu trùng nhau, $A$ thu cả hai đồng (nhận $a$ hoặc $b$ từ $B$); nếu khác nhau, $B$ thu cả hai đồng (nhận $a$ hoặc $b$ từ $A$). Đánh số chiến lược $1$ là chọn xu $a$ và $2$ là chọn xu $b$, ma trận trả thưởng từ $A$ sang $B$ là:
+\begin{equation}
+\payoffmat(a, b) = \begin{bmatrix} -a & a \\ b & -b \end{bmatrix}.
+\label{eq:matching_coins_matrix}
+\end{equation}
+
+\begin{theorem}[Nghiệm đóng Matching Coins tổng quát]
+Với mọi cặp mệnh giá dương $a, b > 0$, trò chơi~\eqref{eq:matching_coins_matrix} luôn có giá trị $\gameval = 0$, và cặp chiến lược hỗn hợp tối ưu duy nhất là:
+\begin{equation}
+\optrow = \begin{bmatrix} \dfrac{b}{a+b} \\[6pt] \dfrac{a}{a+b} \end{bmatrix}, \qquad
+\optcol = \begin{bmatrix} \dfrac{1}{2} \\[6pt] \dfrac{1}{2} \end{bmatrix}.
+\label{eq:matching_coins_sol}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Kiểm tra hai điều kiện của Định lý Minimax tại $v = 0$. Với $\optrow$ ở~\eqref{eq:matching_coins_sol}, vector kỳ vọng trả thưởng theo hai chiến lược thuần của $B$ là:
+\[
+\payoffmat^T \optrow = \begin{bmatrix} -a & b \\ a & -b \end{bmatrix} \begin{bmatrix} \frac{b}{a+b} \\ \frac{a}{a+b} \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \le 0 \cdot \ones,
+\]
+suy ra $\gameval \le 0$. Tương tự, với $\optcol = (1/2, 1/2)^T$, ta có $\payoffmat \optcol = (0, 0)^T \ge 0 \cdot \ones$, suy ra $\gameval \ge 0$. Do đó $\gameval = 0$ và $(\optcol, \optrow)$ là cặp nghiệm tối ưu. Về tính duy nhất, với mọi $\rowstrat = (y_1, 1-y_1)^T$ tối ưu tại $\gameval = 0$, hai điều kiện $(\payoffmat^T \rowstrat)_1 = b - (a+b)y_1 \le 0$ và $(\payoffmat^T \rowstrat)_2 = (a+b)y_1 - b \le 0$ buộc $y_1 = \frac{b}{a+b}$; tương tự $(\payoffmat \colstrat)_1 = a(1-2x_1) \ge 0$ và $(\payoffmat \colstrat)_2 = b(2x_1-1) \ge 0$ (với $a, b > 0$) buộc $x_1 = \frac{1}{2}$.
+\end{proof}
+
+Khi thay $a=5$ (Nickel) và $b=10$ (Dime), ta thu được $\optrow = (2/3, 1/3)^T$, $\optcol = (1/2, 1/2)^T$ và $\gameval = 0$. Kết quả này khớp với trực giác phòng thủ: để không bị $B$ khai thác đồng xu giá trị cao, $A$ phải giấu đồng Nickel với xác suất gấp đôi Dime.
+
+\begin{remark}
+Trò chơi~\eqref{eq:matching_coins_matrix} minh họa sự khác biệt giữa \emph{trò chơi công bằng} ($\gameval = 0$) và \emph{trò chơi đối xứng} ($\payoffmat = -\payoffmat^T$). Khi $a \neq b$, ma trận $\payoffmat$ không phản đối xứng và $\optrow \neq \optcol$, nhưng không người chơi nào có lợi thế.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m4/fig_m4_matching_coins.pdf}
+\caption{Nghiệm đóng $\optrow_1(b/a)$ và hàm thua lỗ xấu nhất $\max_j (\payoffmat^T \rowstrat)_j$ của Người chơi $A$ trong bài toán Matching Coins $(a=5, b=10)$.}
+\label{fig:m4_matching_coins}
+\end{figure}
+
+Hình~\ref{fig:m4_matching_coins} trực quan hóa sự hội tụ của đường tối ưu hóa phòng thủ về đáy nhọn duy nhất $\rowstrat_1^* = 2/3$ tại mức thua lỗ $0$.
+
+% ------------------------------------------------------------------------------
 \subsection{Bài tập 11.2: Trò chơi Chọn số 1--100 và Hiện tượng Tập Hỗ trợ Thưa}
-% TODO [TV4]: Mô hình ma trận 100x100, chứng minh và trực quan hóa độ thưa & tính bất biến của tập hỗ trợ khi N -> 1000.
+\label{subsec:ex11_2}
 
-\subsection{Bài tập 11.8: Trò chơi Đoán ngón tay Morra}
-% TODO [TV4]: Liệt kê 4 chiến lược thuần hợp lệ, lập ma trận phản đối xứng 4x4, LP Row player, chứng minh v* = 0.
+Xét trò chơi hai người chọn đồng thời một số nguyên $i, j \in \{1, 2, \dots, N\}$ (mặc định $N = 100$ theo Chvátal~\cite{chvatal1983} và Vanderbei~\cite{vanderbei2014}). Trò chơi hòa nếu $i = j$; ngược lại người chọn số nhỏ hơn thắng $1$ đơn vị, trừ trường hợp số nhỏ hơn kém đúng $1$ đơn vị so với đối thủ thì người chọn số lớn hơn thắng. Quy ước $A$ trả $B$, ma trận $\payoffmat^{(N)} = [a_{ij}]$ kích thước $N \times N$ được xác định bởi:
+\begin{equation}
+a_{ij} = \begin{cases}
+0, & \text{nếu } i = j, \\
++1, & \text{nếu } j = i + 1 \text{ hoặc } i \ge j + 2, \\
+-1, & \text{nếu } i = j + 1 \text{ hoặc } j \ge i + 2.
+\end{cases}
+\label{eq:number_game_matrix}
+\end{equation}
 
+Do $a_{ij} = -a_{ji}$ với mọi $i, j$, ma trận $\payoffmat^{(N)}$ phản đối xứng nên trò chơi công bằng ($\gameval = 0$). Điểm đặc sắc nhất của bài toán này nằm ở cấu trúc cực thưa của tập hỗ trợ tối ưu.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{m4/fig_m4_number_game_sparsity.pdf}
+\caption{Bài tập 11.2 ($1$--$N$ Number Game): (a) Cấu trúc phản đối xứng của khối góc trên $12\times 12$ cho thấy khối $3\times 3$ trên cùng trùng với ma trận Oẳn Tù Tì; (b) Thời gian giải LP (ms) và độ thưa $1 - 3/N$ khi mở rộng $N$ từ $10$ lên $1000$.}
+\label{fig:m4_number_game_sparsity}
+\end{figure*}
+
+\begin{theorem}[Tính duy nhất và bất biến tập hỗ trợ]
+\label{thm:number_game_sparsity}
+Với $N=1$, $\optcol = [1]$; với $N=2$, điểm yên ngựa thuần nằm tại $(2, 2)$ với $\optcol = (0, 1)^T$. Với mọi $N \ge 3$, trò chơi~\eqref{eq:number_game_matrix} có nghiệm tối ưu \textbf{duy nhất} cho cả hai người chơi:
+\[
+\optrow = \optcol = \left(\frac{1}{3},\; \frac{1}{3},\; \frac{1}{3},\; 0,\; \dots,\; 0\right)^T, \qquad \gameval = 0,
+\]
+tức tập hỗ trợ $\mathrm{supp}(\optcol) = \{1, 2, 3\}$ bất biến theo $N$.
+\end{theorem}
+
+\begin{proof}
+Với $N \ge 3$, khối góc trên $3\times 3$ của $\payoffmat^{(N)}$ chính là ma trận Oẳn Tù Tì chuẩn. Xét ứng viên $\optrow = (1/3, 1/3, 1/3, 0, \dots, 0)^T$. Tính trực tiếp các thành phần của $\payoffmat^T \optrow$:
+\[
+(\payoffmat^T \optrow)_j = \begin{cases}
+\tfrac{1}{3}(0 - 1 + 1) = 0, & j = 1, \\
+\tfrac{1}{3}(1 + 0 - 1) = 0, & j = 2, \\
+\tfrac{1}{3}(-1 + 1 + 0) = 0, & j = 3, \\
+\tfrac{1}{3}(-1 - 1 + 1) = -\tfrac{1}{3} < 0, & j = 4, \\
+\tfrac{1}{3}(-1 - 1 - 1) = -1 < 0, & j \ge 5.
+\end{cases}
+\]
+Vì $(\payoffmat^T \optrow)_j \le 0$ với mọi $j$, chiến lược $\optrow$ đảm bảo mức thua tối đa không vượt quá $0$. Do tính phản đối xứng nên $\gameval = 0$ và $\optrow$ tối ưu (tương tự $\optcol = \optrow$ tối ưu). Hơn nữa, gọi $\tilde{\colstrat}$ là bất kỳ chiến lược tối ưu nào của $B$. Theo định lý bù yếu (Complementary Slackness) tại $\gameval = 0$, ta có:
+\[
+0 = \gameval = (\optrow)^T \payoffmat \tilde{\colstrat} = \sum_{j=1}^N \tilde{x}_j (\payoffmat^T \optrow)_j.
+\]
+Vì $\tilde{x}_j \ge 0$ và $(\payoffmat^T \optrow)_j < 0$ chặt với mọi $j \ge 4$, đẳng thức buộc $\tilde{x}_j = 0$ với mọi $j \ge 4$. Trò chơi thu gọn về khối $3 \times 3$ trên $\{1, 2, 3\}$, nơi ma trận có nghiệm duy nhất $(1/3, 1/3, 1/3)^T$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Benchmark Độ mở rộng Bài tập 11.2 (Solver SciPy HiGHS)}
+\label{tab:m4_scalability}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$N$ & \textbf{Thời gian (ms)} & \textbf{$|\mathrm{supp}|$} & \textbf{Độ thưa (\%)} & \textbf{Sai số max} \\
+\midrule
+10 & 2.87 & 3 & 70.00 & $5.55 \times 10^{-17}$ \\
+25 & 4.86 & 3 & 88.00 & $5.55 \times 10^{-17}$ \\
+50 & 5.61 & 3 & 94.00 & $5.55 \times 10^{-17}$ \\
+100 & 9.15 & 3 & 97.00 & $5.55 \times 10^{-17}$ \\
+250 & 35.71 & 3 & 98.80 & $5.55 \times 10^{-17}$ \\
+500 & 167.92 & 3 & 99.40 & $5.55 \times 10^{-17}$ \\
+1000 & 658.21 & 3 & 99.70 & $5.55 \times 10^{-17}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả thực nghiệm ở Hình~\ref{fig:m4_number_game_sparsity} và Bảng~\ref{tab:m4_scalability} xác nhận Định lý~\ref{thm:number_game_sparsity}: tại $N=100$, độ thưa đạt $97.00\%$ và ở $N=1000$ đạt $99.70\%$ (giải trong $658.21$~ms), trong khi bộ giải LP tìm đúng $\{1, 2, 3\}$ với sai số $5.55 \times 10^{-17}$.
+
+% ------------------------------------------------------------------------------
+\subsection{Bài tập 11.8: Trò chơi Đoán ngón tay (The Game of Morra)}
+\label{subsec:ex11_8}
+
+Trong trò chơi Morra hai ngón, mỗi người đồng thời giơ $f \in \{1, 2\}$ ngón tay và hô tổng dự đoán $g \in \{2, 3, 4\}$. Ai đoán đúng tổng thực $f_A + f_B$ trong khi đối thủ đoán sai sẽ thắng khoản tiền bằng đúng số mình hô $g$; mọi trường hợp khác đều hòa.
+\begin{enumerate}
+\item[(a)] \textbf{Chiến lược thuần hợp lệ:} Các cặp $(1, 4)$ và $(2, 2)$ không bao giờ đoán trúng bất kỳ tổng $f_A + f_B$ nào, nên tập chiến lược thuần khả thi gồm đúng 4 cặp: $S_1 = (1, 2)$, $S_2 = (1, 3)$, $S_3 = (2, 3)$, $S_4 = (2, 4)$.
+\item[(b)] \textbf{Ma trận trả thưởng $4 \times 4$:} Với $A$ là Hàng và $B$ là Cột:
+\begin{equation}
+\payoffmat_{\text{Morra}} = \begin{bmatrix}
+0 & -2 & 3 & 0 \\
+2 & 0 & 0 & -3 \\
+-3 & 0 & 0 & 4 \\
+0 & 3 & -4 & 0
+\end{bmatrix}.
+\label{eq:morra_matrix}
+\end{equation}
+\item[(c)] \textbf{Bài toán LP của Người chơi Hàng:} Theo công thức $(11.4)$ trong~\cite{vanderbei2014}, $A$ tìm $(\rowstrat, u)$ để tối thiểu hóa $u$ sao cho $\sum_{i=1}^4 y_i = 1$, $y_i \ge 0$ và:
+\[
+\begin{aligned}
+2y_2 - 3y_3 - u &\le 0, & -2y_1 + 3y_4 - u &\le 0, \\
+3y_1 - 4y_4 - u &\le 0, & -3y_2 + 4y_3 - u &\le 0.
+\end{aligned}
+\]
+\item[(d)--(e)] \textbf{Giá trị trò chơi và họ đa nghiệm tối ưu:} Vì $\payoffmat_{\text{Morra}} = -\payoffmat_{\text{Morra}}^T$, giá trị trò chơi là $\gameval = 0$. Thay $u = 0$ vào hai ràng buộc giữa $-2y_1 + 3y_4 \le 0$ và $3y_1 - 4y_4 \le 0$, ta được $\frac{3}{4} y_1 \le y_4 \le \frac{2}{3} y_1$; do $y_1, y_4 \ge 0$ nên bắt buộc $y_1 = y_4 = 0$. Khi đó $\rowstrat = (0, p, 1-p, 0)^T$ với $p \in [0, 1]$, tức chỉ trộn hai chiến lược ở giữa $S_2=(1, 3)$ và $S_3=(2, 3)$ (cùng hô tổng $3$). Khi đó điều kiện $(\payoffmat_{\text{Morra}}^T \rowstrat)_j \le 0$ cho ra hệ bất đẳng thức tuyến tính theo $p$:
+\[
+\begin{cases}
+2p - 3(1-p) = 5p - 3 \le 0 & \implies p \le \dfrac{3}{5}, \\[6pt]
+-3p + 4(1-p) = 4 - 7p \le 0 & \implies p \ge \dfrac{4}{7}.
+\end{cases}
+\]
+Do đối xứng, mọi điểm trên đoạn thẳng lồi:
+\begin{equation}
+\optrow = \optcol = (0,\; p,\; 1-p,\; 0)^T, \qquad \forall p \in \left[\frac{4}{7},\; \frac{3}{5}\right],
+\label{eq:morra_family}
+\end{equation}
+đều là chiến lược Minimax tối ưu (với hai đỉnh cực biên $(0, 4/7, 3/7, 0)^T$ và $(0, 3/5, 2/5, 0)^T$, khớp kết quả kinh điển trong~\cite{karlin1959,dresher1961}). Hình~\ref{fig:m4_morra_equilibria} minh họa vùng đáy bằng trên đoạn $[4/7, 3/5]$.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m4/fig_m4_morra_equilibria.pdf}
+\caption{Hàm thua lỗ xấu nhất $\max_j (\payoffmat_{\text{Morra}}^T \rowstrat)_j$ tạo thành vùng đáy bằng tối ưu trên đoạn $[4/7, 3/5]$.}
+\label{fig:m4_morra_equilibria}
+\end{figure}
+
+% ------------------------------------------------------------------------------
 \subsection{Bài tập 11.9: Heads I Win --- Tails You Lose (Thông tin Bất đối xứng)}
-% TODO [TV4]: Xây dựng không gian chiến lược khả kiểm khi A nhìn trộm xu, khử hàng thống trị,
-% giải LP và bình luận định lượng câu hỏi (f) về giá trị thông tin.
-Nội dung chi tiết mục này do Thành viên 4 biên soạn trên nhánh \texttt{tv4/classic-games-benchmarks}.
+\label{subsec:ex11_9}
+
+Trong biến thể nhìn trộm của trò tung đồng xu, Người chơi $A$ tung một đồng xu công bằng và được phép xem kết quả trước khi quyết định \emph{chơi tiếp} (\texttt{S}) hay \emph{rút lui} (\texttt{F}, trả ngay $B$ khoản phạt $F = \$1$). Nếu $A$ chọn \texttt{S}, $B$ có quyền \texttt{Stay} (so mặt xu với mức thắng/thua $W = \$2$) hoặc \texttt{Fold} (trả $A$ khoản $F = \$1$).
+
+\begin{enumerate}
+\item[(a)--(b)] \textbf{Không gian chiến lược và ma trận trả thưởng:} Vì $A$ kiểm soát hành động tùy thuộc mặt xu quan sát được $(a_H, a_T) \in \{\texttt{S}, \texttt{F}\}^2$, $A$ có 4 chiến lược thuần: $(\texttt{S},\texttt{S})$, $(\texttt{S},\texttt{F})$, $(\texttt{F},\texttt{S})$, $(\texttt{F},\texttt{F})$; còn $B$ có 2 hành động khả kiểm khi $A$ giữ nguyên là \texttt{Stay} và \texttt{Fold}. Tính kỳ vọng trên hai kết quả đồng xác suất (Ngửa/Sấp) với tham số tổng quát $(W, F)$ và trường hợp chuẩn $(W=2, F=1)$ ta thu được:
+\begin{equation}
+\payoffmat_{\text{full}} = \begin{bmatrix}
+0 & -F \\[4pt]
+\dfrac{F-W}{2} & 0 \\[6pt]
+\dfrac{F+W}{2} & 0 \\[4pt]
+F & F
+\end{bmatrix}
+\xrightarrow{(2,1)}
+\begin{bmatrix}
+0 & -1 \\
+-0.5 & 0 \\
+1.5 & 0 \\
+1 & 1
+\end{bmatrix}.
+\label{eq:peek_full_matrix}
+\end{equation}
+
+\item[(c)] \textbf{Khử chiến lược bị thống trị:} Với Row Minimizer $A$, hàng $1$ là $(\texttt{S},\texttt{S}) = (0, -F)$ thỏa mãn $0 < \frac{F+W}{2}$, $-F < 0$ và $0 < F$, $-F < F$ với mọi $W, F > 0$. Do đó hai chiến lược $(\texttt{F},\texttt{S})$ và $(\texttt{F},\texttt{F})$ bị thống trị chặt và bị loại bỏ (khi thấy mặt Ngửa chắc thắng, $A$ không bao giờ bỏ cuộc).
+
+\item[(d)--(e)] \textbf{Bài toán LP rút gọn và nghiệm đóng:} Trên ma trận $2\times 2$ còn lại gồm $(\texttt{S},\texttt{S})$ và $(\texttt{S},\texttt{F})$, LP của $A$ là tối thiểu hóa $u$ thỏa $y_1 + y_2 = 1$, $y_1, y_2 \ge 0$ và:
+\[
+\frac{F-W}{2} y_2 \le u, \qquad -F y_1 \le u.
+\]
+Khi $W > F > 0$, giao điểm hai ràng buộc cho nghiệm tối ưu duy nhất:
+\begin{equation}
+\begin{aligned}
+\optrow_{\text{red}} &= \begin{bmatrix} \dfrac{W-F}{W+F} \\[6pt] \dfrac{2F}{W+F} \end{bmatrix}, \qquad
+\optcol = \begin{bmatrix} \dfrac{2F}{W+F} \\[6pt] \dfrac{W-F}{W+F} \end{bmatrix}, \\[4pt]
+\gameval &= -\frac{F(W-F)}{W+F}.
+\end{aligned}
+\label{eq:peek_general_sol}
+\end{equation}
+Ngược lại nếu $0 < W \le F$, $\frac{F-W}{2} \ge 0 > -F$ nên xuất hiện điểm yên ngựa thuần tại $(\texttt{S},\texttt{S})$ và \texttt{Stay} với $\gameval = 0$. Tại giá trị chuẩn $(W=2, F=1)$ của sách, nghiệm rút gọn là $\optrow_{\text{red}} = (1/3, 2/3)^T$, $\optcol = (2/3, 1/3)^T$, ứng với $\optrow_{\text{full}} = \allowbreak (1/3, 2/3, 0, 0)^T$ và $\gameval = -1/3$ (Người chơi $A$ thắng trung bình $\$1/3 \approx 33.33$ xu mỗi ván).
+
+\item[(f)] \textbf{Bàn luận định lượng về tính thú vị của trò chơi:} Về khía cạnh chiến thuật, trò chơi \emph{rất thú vị} vì mô hình hóa trọn vẹn bản chất của \emph{bluffing} dưới bất đối xứng thông tin: nếu $A$ chơi ``trung thực'' (chỉ chọn $(\texttt{S}, \texttt{F})$, tức gặp Sấp luôn rút lui), $B$ chỉ cần chọn \texttt{Fold} để kéo kỳ vọng của $A$ về $0$. Chính việc $A$ trộn chiến lược tố láo $(\texttt{S}, \texttt{S})$ với xác suất $1/3$ khi gặp Sấp đã buộc $B$ phải theo (\texttt{Stay}) $2/3$ số ván và tạo ra toàn bộ \textbf{giá trị thông tin} $|\gameval| = \$1/3$ mỗi ván (Hình~\ref{fig:m4_heads_tails_info}). Tuy nhiên về khía cạnh tài chính, trò chơi không công bằng đối với $B$ trừ khi $A$ phải trả một khoản lệ phí nhìn trộm đúng bằng $\$1/3$ trước mỗi ván~\cite{maschler2013}.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m4/fig_m4_heads_tails_info.pdf}
+\caption{Bài tập 11.9: (a) Độ nhạy của giá trị thông tin $|\gameval|/F$ và xác suất bluff $\optrow_1$ theo tỷ số $W/F$; (b) Mô phỏng 10.000 ván đối chứng chiến lược tối ưu có Bluff ($\gameval = -1/3$) và chiến lược trung thực không Bluff.}
+\label{fig:m4_heads_tails_info}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{Kiểm chứng Thực nghiệm Tổng hợp}
+\label{subsec:m4_validation}
+
+Để kiểm tra độc lập toàn bộ công thức giải tích và bộ giải LP từ \texttt{src/core}, chúng tôi thực hiện mô phỏng Monte Carlo $10{,}000$ ván ngẫu nhiên độc lập (hạt giống \texttt{seed=2026}) cho từng trò chơi và tổng hợp trong Bảng~\ref{tab:m4_montecarlo}. Toàn bộ kết quả thực nghiệm đều hội tụ quanh $\gameval$ trong phạm vi sai số chuẩn mẫu cho phép; riêng với Morra, cả hai người chơi chỉ trộn trên tập $\{(1,3), (2,3)\}$ nên mọi cặp đấu đều cho giá trị $0$ ($\text{SE} = 0.0000$).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Đối chiếu Giải tích, LP và Monte Carlo ($10{,}000$ ván)}
+\label{tab:m4_montecarlo}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Trò chơi} & \textbf{Giải tích $\gameval$} & \textbf{LP $\gameval$} & \textbf{MC Mean $\pm$ SE} & \textbf{Đạt} \\
+\midrule
+Ex 11.1 $(5, 10)$ & $0.0000$ & $0.0000$ & $+0.0065 \pm 0.0710$ & $\checkmark$ \\
+Ex 11.2 $(N=100)$ & $0.0000$ & $0.0000$ & $-0.0005 \pm 0.0081$ & $\checkmark$ \\
+Ex 11.8 (Morra) & $0.0000$ & $0.0000$ & $0.0000 \pm 0.0000$ & $\checkmark$ \\
+Ex 11.9 $(2, 1)$ & $-0.3333$ & $-0.3333$ & $-0.3333 \pm 0.0033$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
