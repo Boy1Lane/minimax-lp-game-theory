@@ -1,23 +1,176 @@
-% ==============================================================================
-% PHỤ TRÁCH: Thành viên 3 (nhánh tv3/kuhn-poker-bluffing)
-% PHẠM VI: Section 4 (Poker) + Exercise 11.4 + Phân tích độ nhạy bet/ante
-% ĐỊNH MỨC: ~3.0 - 3.5 trang
-% ==============================================================================
-
-\section{Nghiên cứu Tình huống: Kuhn Simplified Poker}
+% TV3 -- Branch tv3/kuhn-poker-bluffing; Section IV + Exercise 11.4.
+\section{Nghiên cứu tình huống: Kuhn Simplified Poker}
 \label{sec:kuhn_poker}
 
-\subsection{Mô hình Hóa Trò chơi và Không gian Chiến lược Thuần}
-% TODO [TV3]: Sec 4 (tr. 157-159): luật chơi bài {1,2,3}, ante $1, bet $1, 5 kịch bản kết thúc,
-% 3^3 x 4^3 = 27 x 64 = 1728 cặp chiến lược, tái hiện bảng 6 phép chia bài (tr. 159).
+\subsection{Mô hình hóa trò chơi và chiến lược thuần}
 
-\subsection{Rút gọn Chiến lược Theo Tính Lý trí và Ma trận 8x4}
-% TODO [TV3]: Rút gọn 2 vòng (1728 -> 96 -> 32) và ma trận 8x4 (tr. 160), đối chiếu LP trên cả 27x64 và 8x4.
+Poker là ví dụ điển hình về quyết định dưới thông tin không đầy đủ: người chơi biết lá bài của mình nhưng không biết lá bài đối thủ. Kuhn đề xuất mô hình ba lá để tách vai trò của thông tin và ngẫu nhiên khỏi độ phức tạp của poker thực tế~\cite{kuhn1950}. Ta sử dụng phiên bản của Vanderbei~\cite[tr.~157--161]{vanderbei2014}, đồng thời giữ quy ước ma trận chi trả của các mục trước: người A (đi trước) là người chơi hàng, tối thiểu hóa số tiền trả cho B; người B (đi sau) là người chơi cột, tối đa hóa khoản nhận.
 
-\subsection{Nghiệm Tối ưu, Bluffing, Underbidding và Tính Đa nghiệm}
-% TODO [TV3]: Giải y*, x*, v* = 1/18; giải mã tỷ lệ bluff 5:1, 2:1 và underbid 1:1;
-% phân tích họ nghiệm tối ưu tham số hóa theo tần suất bluff \alpha \in [0, 1/3] (Kuhn 1950).
+Mỗi ván, A và B cùng góp khoản ban đầu (\emph{ante}) $a>0$ và nhận một lá khác nhau từ bộ $\{1,2,3\}$. Sáu cặp bài có thứ tự $(i,j)$ đồng xác suất $1/6$. A hành động trước, chọn check (ký hiệu $P$) hoặc tố (ký hiệu $T$), mức tố $b>0$. Nếu đã có người tố, người tiếp theo có thể bỏ bài ($P$) hoặc theo tố ($T$), không được tố thêm. Đặt $s(i,j)=1$ nếu $j>i$ và $-1$ nếu $i>j$. Bảng~\ref{tab:m3_terminal} trình bày toàn bộ các kết thúc và khoản chi trả ròng $g(i,j)$ từ A sang B. Một người bỏ bài chỉ mất ante; nếu cả hai theo tố, người thua mất $a+b$. Lưu ý khoản chi trả ròng không phải tổng tiền trong pot.
 
-\subsection{Biến thể Ante \$2 / Bet \$1 (Bài tập 11.4) và Phân tích Độ nhạy}
-% TODO [TV3]: Giải Ex 11.4 và vẽ đồ thị biến thiên v*, xác suất bluff theo r = bet/ante từ figures/m3/.
-Nội dung chi tiết mục này do Thành viên 3 biên soạn trên nhánh \texttt{tv3/kuhn-poker-bluffing}.
+\begin{table}[!t]
+\centering
+\caption{Năm lịch sử kết thúc và chi trả từ A sang B.}
+\label{tab:m3_terminal}
+\begin{tabular}{clc}
+\toprule
+Lịch sử & Kết cục & $g(i,j)$\\
+\midrule
+$PP$ & So bài & $a\,s(i,j)$\\
+$PTP$ & B thắng do A bỏ bài & $a$\\
+$PTT$ & So bài & $(a+b)s(i,j)$\\
+$TP$ & A thắng do B bỏ bài & $-a$\\
+$TT$ & So bài & $(a+b)s(i,j)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Để mô hình hóa bằng trò chơi ma trận, một chiến lược thuần phải xác định trước hành động cho từng lá bài và từng tình huống có thể gặp. Với A, ba đường chơi lần lượt là: (1) check rồi bỏ nếu B tố; (2) check rồi theo nếu B tố; (3) tố ngay. Với B, bốn đường chơi là: (1) luôn check/bỏ; (2) check nếu A check và theo nếu A tố; (3) tố nếu A check và bỏ nếu A tố; (4) luôn tố/theo. Một kế hoạch của A là bộ $p=(p_1,p_2,p_3)$ với $p_i\in\{1,2,3\}$; tương tự $q=(q_1,q_2,q_3)$ với $q_j\in\{1,2,3,4\}$. Chỉ số dưới là giá trị lá đang giữ, không phải thứ tự thời gian.
+
+Như vậy số chiến lược lần lượt là $3^3=27$ và $4^3=64$, tương ứng $1\,728$ cặp. Cho hai kế hoạch cụ thể, mô phỏng pha tố với lá $i,j$ sẽ xác định duy nhất lịch sử kết thúc và giá trị $g_{pq}(i,j)$. Phần tử ma trận được tính tự động bằng
+\begin{equation}
+ A_{pq}(a,b)=\frac{1}{6}\sum_{\substack{i,j\in\{1,2,3\}\\ i\ne j}}g_{pq}(i,j).
+ \label{eq:m3_payoff}
+\end{equation}
+
+Chẳng hạn với $a=b=1$, $p=(3,1,2)$ và $q=(3,2,4)$, Bảng~\ref{tab:m3_deals} lần lượt xét sáu cách chia bài. Kỳ vọng chi trả là $(2+2+1+1-2-1)/6=1/2$. Giá trị dương nghĩa là B có lợi thế đối với \emph{cặp chiến lược này}, chưa phải giá trị minimax của trò chơi.
+
+\begin{table}[!t]
+\centering
+\caption{Ví dụ sáu cách chia bài ($a=b=1$), từ mã nguồn.}
+\label{tab:m3_deals}
+\begin{tabular}{cccc}
+\toprule
+Lá A & Lá B & Lịch sử & A trả B\\
+\midrule
+1 & 2 & $TT$ & 2\\
+1 & 3 & $TT$ & 2\\
+2 & 1 & $PTP$ & 1\\
+2 & 3 & $PTP$ & 1\\
+3 & 1 & $PTT$ & $-2$\\
+3 & 2 & $PP$ & $-1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rút gọn theo tính lý trí}
+
+Không cần giải trực tiếp cả $1\,728$ phần tử để hiểu cấu trúc. Ta loại các kế hoạch yếu hơn bằng hai lần xét hành động trên từng lá, theo phép thống trị yếu đã trình bày ở mục thuật toán. Vòng đầu không giả thiết gì về đối phương. Với lá 1, theo tố chắc chắn thua thêm $b$, nên A không dùng đường 2 và B không dùng đường 2 hoặc 4. Với lá 3, bỏ khi đối thủ tố là bất lợi; B còn có thể tăng tiền thắng khi tố sau check. Do đó A không dùng đường 1; B chỉ giữ đường 4. Tập còn lại là
+\begin{align*}
+ P_1&=\{1,3\}\times\{1,2,3\}\times\{2,3\},\\
+ Q_1&=\{1,3\}\times\{1,2,3,4\}\times\{4\}.
+\end{align*}
+Số cặp giảm xuống $12\cdot8=96$.
+
+Vòng thứ hai sử dụng chính các lựa chọn đã loại. A cầm lá 2 chỉ có thể gặp B cầm 1 (không theo tố) hoặc 3 (luôn theo). Tố ngay cho giá trị không tốt hơn check rồi \emph{theo}: với lá 1, check rồi theo thắng thêm nếu B bluff; với lá 3, cả hai cách đều thua $a+b$. Vì vậy đường 3 bị đường 2 thống trị yếu. Đối với B cầm lá 2 sau khi A check, tố không tốt hơn check: A cầm 1 sẽ bỏ, A cầm 3 sẽ theo và thắng thêm $b$. Loại các đường 3, 4 của B trên lá 2. Còn lại
+\begin{align*}
+ P_2&=\{1,3\}\times\{1,2\}\times\{2,3\},\\
+ Q_2&=\{1,3\}\times\{1,2\}\times\{4\}.
+\end{align*}
+Bài toán giảm còn 8 hàng và 4 cột, tức giảm $98.15\%$ số cặp. Kiểm tra số học trên từng hàng và cột xác nhận tồn tại chiến lược sống sót thống trị yếu từng chiến lược bị loại trong mỗi vòng, không cần giả định loại bỏ tùy tiện.
+
+Theo thứ tự từ điển của $P_2,Q_2$ và công thức~\eqref{eq:m3_payoff}, với $a=b=1$ thu được ma trận sau; mỗi phần tử chia cho 6:
+\begin{equation}
+ A=\frac{1}{6}\begin{bmatrix}
+ 0&0&1&1\\
+ 0&-1&2&1\\
+ 1&1&-1&-1\\
+ 1&0&0&-1\\
+ -1&2&0&3\\
+ -1&1&1&3\\
+ 0&3&-2&1\\
+ 0&2&-1&1
+ \end{bmatrix}.
+ \label{eq:m3_matrix}
+\end{equation}
+Ma trận do chương trình sinh trực tiếp, không gán cứng theo bảng sách. Hình~\ref{fig:m3_payoff} thể hiện cấu trúc dấu và tập hỗ trợ của một nghiệm chuẩn.
+
+\begin{figure}[!t]
+ \centering
+ \includegraphics[width=\columnwidth]{m3/fig_m3_payoff.pdf}
+ \caption{Ma trận rút gọn; nhãn đậm là chiến lược có xác suất dương trong nghiệm chuẩn. Số trong ô là $6A_{pq}$.}
+ \label{fig:m3_payoff}
+\end{figure}
+
+\subsection{Nghiệm minimax và ý nghĩa của bluffing}
+
+Theo hợp đồng chung của dự án, SciPy HiGHS giải cặp LP:
+\begin{align*}
+ \max_{x,v}\quad &v & \min_{y,u}\quad &u\\
+ Ax&\ge ve & A^Ty&\le ue\\
+ e^Tx&=1,\ x\ge0 & e^Ty&=1,\ y\ge0.
+\end{align*}
+Một cặp nghiệm tối ưu (theo đúng thứ tự từ điển trên) là
+\begin{align*}
+ y^*&=\left[\tfrac12,0,0,\tfrac13,0,0,0,\tfrac16\right]^T,\\
+ x^*&=\left[\tfrac23,0,0,\tfrac13\right]^T.
+\end{align*}
+Thay trực tiếp vào~\eqref{eq:m3_matrix} cho $Ax^*=e/18$ và $A^Ty^*=e/18$, vì vậy $v^*=u^*=1/18$. Nghiệm khả thi nguyên thủy và đối ngẫu có chung mục tiêu nên là tối ưu. B có lợi thế kỳ vọng $0.05556$ đơn vị mỗi ván khi hai bên tối ưu; kết quả này không đảm bảo B thắng từng ván. Khi giải ma trận đầy đủ $27\times64$, giá trị vẫn bằng $1/18$. Hơn nữa, mở rộng các vector trên bằng cách gán xác suất 0 cho các kế hoạch đã loại vẫn thỏa điều kiện minimax trên toàn ma trận. Điều đó kiểm chứng phép rút gọn chứ không chỉ so sánh hai giá trị mục tiêu.
+
+Nghiệm hỗn hợp trong dạng chuẩn có thể chuyển thành xác suất hành động theo lá bài bằng cách cộng trọng số các kế hoạch có cùng đường chơi. Từ $y^*$, A cầm lá 1 dùng đường 1 và 3 theo tỷ lệ $5:1$, tức bluff khi có lá thấp nhất với xác suất $1/6$. A có lá 2 chỉ check và theo với xác suất $1/2$ nếu B tố; lá 3 được check và tố theo tỷ lệ $1:1$ (khi check, luôn theo tố). Với B, lá 1 tố sau A check với xác suất $1/3$ (tỷ lệ đường 1 và 3 là $2:1$); lá 2 theo tố với xác suất $1/3$ và check nếu A check; lá 3 luôn tố hoặc theo tố.
+
+Bluffing giúp lá 1 thắng ante khi đối thủ bỏ bài, dù thua chắc ở so bài. Tuy nhiên, bluff quá thường xuyên khiến đối thủ có lợi khi theo bằng lá 2. Ngược lại, check với lá 3 (\emph{underbidding}) giữ cơ hội để đối phương tự tố lá thấp; người có bài mạnh có thể nhận thêm $b$. Cân bằng đòi hỏi duy trì cả hai động cơ thay vì hành động tất định theo sức mạnh lá bài.
+
+\subsection{Họ cân bằng tham số hóa}
+
+Xét $a=b=1$. Đặt $\alpha$ là xác suất A tố ngay khi cầm lá 1; $\gamma$ là xác suất A tố ngay khi cầm lá 3; $c$ là xác suất A theo tố khi cầm lá 2 sau check. B dùng $q$ để bluff khi có lá 1 và A check; $d$ để theo tố khi có lá 2. Khi B cầm lá 2 và thấy A tố, hai trường hợp có thể gặp là lá 1 và 3, với trọng số tỷ lệ $\alpha:\gamma$. So với bỏ bài, theo tố thắng thêm 3 nếu A bluff, thua thêm 1 nếu A mạnh. Điều kiện bàng quan là $3\alpha-\gamma=0$. Tương tự, khi A cầm lá 2 sau check và gặp B tố, bàng quan đòi hỏi $3q-1=0$. Với A cầm lá 1, mức chi trả khi tố và check bằng nhau nếu $3d-1=0$. Cuối cùng, để B cầm lá 1 bàng quan giữa tố và check, ta có
+\[
+ 2-3c-(1-\gamma)=0.
+\]
+Suy ra một họ cân bằng
+\begin{equation}
+ \gamma=3\alpha,\quad c=\tfrac13+\alpha,\quad
+ q=d=\tfrac13,\quad 0\le\alpha\le\tfrac13.
+ \label{eq:m3_family}
+\end{equation}
+Các phương trình trên được hiểu như các điều kiện đủ cho họ này, kể cả tại biên khi một hành động không xảy ra. Tại $\alpha=1/6$, thu được hành vi của nghiệm sách; tại $\alpha=0$, A không bluff mà luôn check lá 3; tại $\alpha=1/3$, A luôn tố lá 3. Mỗi lựa chọn vẫn có $v^*=1/18$. Do mỗi ván chỉ sử dụng một lá, có thể lấy tích độc lập của các xác suất đường chơi trên ba lá để dựng một vector dạng chuẩn tương ứng. Kiểm tra LP xác nhận các vector này tối ưu, dù các trọng số từng kế hoạch không nhất thiết trùng nghiệm sách.
+
+\subsection{Bài tập 11.4 và độ nhạy theo tỷ số tố}
+
+Với ante $a=2$, bet $b=1$, quy tắc kết thúc không thay đổi, chỉ có chi trả ròng khi so bài và bỏ bài thay đổi. Sinh lại ma trận theo~\eqref{eq:m3_payoff} cho
+\begin{equation}
+ A_{2,1}=\frac16\begin{bmatrix}
+ 0&0&3&3\\
+ 0&-1&4&3\\
+ 1&1&-1&-1\\
+ 1&0&0&-1\\
+ -3&2&0&5\\
+ -3&1&1&5\\
+ -2&3&-4&1\\
+ -2&2&-3&1
+ \end{bmatrix}.
+\end{equation}
+Giải hai bài toán LP, một cặp nghiệm là
+\begin{align*}
+ y&=[0,1,0,3,0,0,0,1]^T/5,\\
+ x&=[1,3,1,0]^T/5,\quad v^*=1/30.
+\end{align*}
+Thật vậy $6Ax=(3,1,3,1,3,1,3,1)^T/5$,
+$6A^Ty=e/5$, nên mọi bất đẳng thức minimax đều thỏa. Khi ante tăng lên 2 mà bet giữ nguyên, lợi thế tuyệt đối của B còn khoảng $0.03333$ mỗi ván, thấp hơn trường hợp ante 1. A bluff lá 1 với xác suất $1/5$, luôn tố lá 3, theo bằng lá 2 với xác suất $4/5$. B bluff lá 1 sau check với xác suất $1/5$, theo với lá 2 với xác suất $3/5$, luôn tố/theo lá 3.
+
+Để tách ảnh hưởng đơn vị tiền, đặt $r=b/a$ và chuẩn hóa $a=1$. Giá trị có tính thuần nhất $v^*(a,b)=a v^*(1,r)$. Với $0<r\le2$, đặt $t=r/(2+r)$. Tổng quát các điều kiện bàng quan cho $q=t$, $d=1-2t$, $c=d+\alpha$ và $\alpha=t\gamma$. A cầm lá 3 ưu tiên tố ngay nếu $d>q$ (tức $r<1$) và check nếu $d<q$ (tức $r>1$). Vì vậy với $r<1$ chọn $\gamma=1,\alpha=t$; với $1<r\le2$ chọn $\gamma=\alpha=0$. Với $r=1$, cả họ~\eqref{eq:m3_family} đều tối ưu. Nếu $r\ge2$, cặp kế hoạch $(1,1,2)$ và $(1,1,4)$ là một điểm yên ngựa với chi trả 0, có thể kiểm chứng bằng hàng và cột tương ứng của ma trận. Thế các chiến lược vào kỳ vọng sáu cặp bài cho công thức
+\begin{equation}
+ \frac{v^*}{a}=
+ \begin{cases}
+ \dfrac{r^2}{6(2+r)},&0<r\le 1,\\[3pt]
+ \dfrac{r(2-r)}{6(2+r)},&1<r<2,\\[3pt]
+ 0,&r\ge 2.
+ \end{cases}
+ \label{eq:m3_sensitivity}
+\end{equation}
+Có thể đối chứng nghiệm bằng LP thay vì giả thiết rằng mọi điều kiện bàng quan đều bắt buộc.
+
+\begin{figure}[!t]
+ \centering
+ \includegraphics[width=\columnwidth]{m3/fig_m3_sensitivity.pdf}
+ \caption{Giá trị chuẩn hóa và xác suất bluff tối ưu khi quét $r\in[0.1,5]$. Đoạn đứng biểu thị miền nghiệm tối ưu.}
+ \label{fig:m3_sensitivity}
+\end{figure}
+
+Hình~\ref{fig:m3_sensitivity} được sinh từ các LP trên lưới từ 0.1 đến 5, gồm mức $r=0.5,1,2$. Ngoài giải LP gốc và đối ngẫu, chương trình cực tiểu/cực đại xác suất bluff trên đa diện chiến lược tối ưu, bằng cách cố định giá trị $v^*$ và giữ nguyên các ràng buộc minimax. Do đó tại $r=1$ xác suất bluff của A có miền $[0,1/3]$, tại $r=2$ của B có miền $[0,1/2]$; không nhầm sự đa nghiệm với sai số số học. Với $r>2$, bluff lá 1 không còn tối ưu trong không gian rút gọn. Giá trị chuẩn hóa đạt cực đại $1/18$ tại $r=1$, sau đó giảm về 0 khi $r=2$; tại $r=0.5$ giá trị là $1/60$ và nhân lại ante 2 cho $1/30$, đúng bài 11.4.
+
+\subsection{Triển khai và kiểm chứng thực nghiệm}
+
+Mô-đun \texttt{m3\_kuhn\_poker} liệt kê các kế hoạch và sáu cách chia bài, sinh ma trận đầy đủ/rút gọn cho mọi $a,b>0$, gọi bộ giải chung, kiểm tra nghiệm ở cả hai không gian và xuất dữ liệu độ nhạy. Hình và dữ liệu có thể tái lập bằng \texttt{python -m} \texttt{src.m3\_kuhn\_poker.generate\_figures}. Các kiểm thử tự động đối chiếu bảng sáu cặp bài, ma trận $8\times4$, tất cả kiểu kết thúc, chứng nhận thống trị, nghiệm chuẩn, bài tập 11.4, các miền xác suất và trạng thái ván chơi.
+
+Trang demo \emph{Kuhn Poker Arena} cho phép chọn vai A/B và thông số ante, bet bằng điểm mô phỏng. Bot lấy mẫu một chiến lược thuần từ nghiệm LP trước ván, giữ nguyên kế hoạch trong cả ván và không dùng lá của người chơi. Biểu đồ lãi/lỗ tích lũy so với $Nv^*$ (hoặc $-Nv^*$ cho A) là mốc kỳ vọng khi cả hai tối ưu, không phải bảo đảm thắng theo từng ván. Chế độ X-Ray giải thích quyết định bằng cách hiện lá bài và xác suất bluff; các ván có X-Ray chỉ mang tính minh họa do đã thay đổi thông tin người chơi. Qua đó, demo nối kết trực tiếp lập trình tuyến tính với quyết định ngẫu nhiên trong trò chơi thông tin không đầy đủ.
