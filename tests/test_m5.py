@@ -1,8 +1,53 @@
-"""Unit tests cho TV5 (`src/m5_bimatrix_lcp/`): Bimatrix LCP (Ex 11.7) & Security Game."""
+﻿"""Unit tests cho TV5: Bimatrix LCP (Ex 11.7)."""
 
+import numpy as np
 import pytest
 
+from src.m5_bimatrix_lcp.lcp import (
+    build_lcp,
+    is_nash,
+    lcp_residuals,
+    lcp_to_nash,
+    nash_to_lcp,
+    shift_positive,
+)
 
-@pytest.mark.skip(reason="Pending TV5 implementation on branch tv5/bimatrix-lcp-security")
-def test_m5_placeholder() -> None:
-    """Placeholder test cho Thành viên 5."""
+# Prisoner's Dilemma (số năm tù = chi phí); chỉ số 0: im lặng, 1: khai
+PD_A = np.array([[1, 3], [0, 2]])
+PD_B = PD_A.T
+
+
+def test_shift_positive_keeps_equilibrium():
+    A, B, _, _ = shift_positive(PD_A, PD_B)
+    assert A.min() > 0 and B.min() > 0
+    assert is_nash(PD_A, PD_B, [0, 1], [0, 1])
+    assert is_nash(A, B, [0, 1], [0, 1])
+    assert not is_nash(A, B, [1, 0], [1, 0])
+
+
+@pytest.mark.parametrize(
+    "A, B, x, y",
+    [
+        (PD_A, PD_B, [0, 1], [0, 1]),
+        ([[1, -1], [-1, 1]], [[-1, 1], [1, -1]], [0.5, 0.5], [0.5, 0.5]),
+    ],
+)
+def test_nash_lcp_roundtrip(A, B, x, y):
+    Ap, Bp, _, _ = shift_positive(A, B)
+    x_lcp, y_lcp = nash_to_lcp(Ap, Bp, x, y)
+    assert max(lcp_residuals(Ap, Bp, x_lcp, y_lcp).values()) < 1e-9
+
+    M, q = build_lcp(A, B)
+    u = np.concatenate([y_lcp, x_lcp])
+    s = q + M @ u
+    assert s.min() > -1e-9
+    assert abs(u @ s) < 1e-9
+
+    x_back, y_back = lcp_to_nash(x_lcp, y_lcp)
+    np.testing.assert_allclose(x_back, x)
+    np.testing.assert_allclose(y_back, y)
+
+
+def test_trivial_solution_rejected():
+    with pytest.raises(ValueError):
+        lcp_to_nash([0, 0], [0, 0])
