@@ -1,23 +1,201 @@
-% ==============================================================================
+﻿% ==============================================================================
 % PHỤ TRÁCH: Thành viên 5 (nhánh tv5/bimatrix-lcp-security)
 % PHẠM VI: Exercise 11.7 (Bimatrix & LCP), Lemke-Howson & Security Game
-% ĐỊNH MỨC: ~3.5 - 4.0 trang
 % ==============================================================================
 
 \section{Mở rộng Bimatrix Games, Cân bằng Nash qua LCP và Ứng dụng}
 \label{sec:bimatrix_lcp}
 
+Trò chơi ma trận tổng bằng không giả định lợi ích của hai người chơi đối lập hoàn toàn. Giả định này không còn đúng trong nhiều tình huống thực tế, nơi một kết cục có thể xấu cho cả hai bên hoặc tốt cho cả hai bên. Mục này xét \emph{trò chơi hai ma trận} (bimatrix game) theo Bài tập 11.7~\cite{vanderbei2014}: khi người chơi hàng chọn $i$ và người chơi cột chọn $j$, họ lần lượt phải trả $a_{ij}$ và $b_{ij}$. Khác với các mục trước, $A, B \in \R^{m \times n}$ ở đây đều là ma trận \emph{chi phí}, nên cả hai người chơi cùng tối thiểu hóa.
+
 \subsection{Bài tập 11.7: Đưa Bimatrix Games về Bài toán Bù Tuyến tính (LCP)}
-% TODO [TV5]: Định nghĩa Cân bằng Nash cho cặp ma trận chi phí (A, B),
-% chứng minh đầy đủ Ex 11.7(a)-(c) liên hệ với hệ LCP (11.5).
 
-\subsection{Thuật toán Lemke--Howson và So sánh LP vs. LCP}
-% TODO [TV5]: Trình bày nguyên lý Lemke-Howson (gợi ý Ex 18.7),
-% bảng so sánh Zero-Sum LP (P, giá trị duy nhất) vs. General-Sum LCP (PPAD-complete, đa cân bằng, Price of Anarchy).
+\begin{definition}[Cân bằng Nash]
+Cặp vector xác suất $(\optcol, \optrow)$ là cân bằng Nash nếu
+\begin{align}
+y^{*T} A \optcol &\le y^T A \optcol && \text{với mọi vector xác suất } y, \label{eq:m5_nash_row}\\
+y^{*T} B \optcol &\le y^{*T} B x && \text{với mọi vector xác suất } x. \label{eq:m5_nash_col}
+\end{align}
+\end{definition}
 
-\subsection{Thực nghiệm trên Các Trò chơi Kinh điển và Kiểm chứng B = -A}
-% TODO [TV5]: Prisoner's Dilemma, Battle of the Sexes, Chicken và đối chiếu B = -A với LP Minimax.
+Nói cách khác, không ai giảm được chi phí bằng cách đơn phương đổi chiến lược. Nash~\cite{nash1951} chứng minh rằng mọi trò chơi hữu hạn đều có ít nhất một cân bằng ở chiến lược hỗn hợp. Bài toán LCP tương ứng là tìm $x, y, w, z \ge 0$ thỏa
+\begin{equation}
+\begin{bmatrix} 0 & -A \\ -B^T & 0 \end{bmatrix}
+\begin{bmatrix} y \\ x \end{bmatrix} +
+\begin{bmatrix} w \\ z \end{bmatrix} =
+\begin{bmatrix} -\ones \\ -\ones \end{bmatrix},
+\quad y_i w_i = 0, \; x_j z_j = 0,
+\label{eq:m5_lcp}
+\end{equation}
+tức là $w = Ax - \ones$ và $z = B^T y - \ones$.
 
-\subsection{Ứng dụng Thực tế: Trò chơi An ninh Mạng (Security Game)}
-% TODO [TV5]: Mô hình Attacker-Defender Security Game ở hai chế độ tổng bằng 0 (LP) và tổng khác 0 (LCP).
-Nội dung chi tiết mục này do Thành viên 5 biên soạn trên nhánh \texttt{tv5/bimatrix-lcp-security}.
+\subsubsection{(a) Có thể giả sử $A, B$ dương}
+\begin{proof}
+Gọi $E$ là ma trận $m \times n$ toàn số $1$ và đặt $A' = A + kE$. Với mọi cặp vector xác suất ta có $y^T A' x = y^T A x + k (\ones^T y)(\ones^T x) = y^T A x + k$. Hai vế của~\eqref{eq:m5_nash_row} cùng tăng $k$, nên bất đẳng thức không đổi. Lập luận tương tự áp dụng cho $B$ và~\eqref{eq:m5_nash_col}. Chọn $k$ đủ lớn, ta được ma trận dương có cùng tập cân bằng Nash.
+\end{proof}
+
+\subsubsection{(b) Từ cân bằng Nash đến nghiệm LCP}
+\begin{proof}
+Đặt $\alpha = y^{*T} A \optcol > 0$ và $\beta = y^{*T} B \optcol > 0$. Lấy $y$ trong~\eqref{eq:m5_nash_row} là từng chiến lược thuần, ta được $A \optcol \ge \alpha \ones$. Do đó $x = \optcol/\alpha \ge 0$ thỏa $w = Ax - \ones \ge 0$. Tương tự, $y = \optrow/\beta \ge 0$ thỏa $z = B^T y - \ones \ge 0$. Mặt khác,
+\[
+y^{*T} (A \optcol - \alpha \ones) = \alpha - \alpha = 0 .
+\]
+Đây là tổng của các số hạng không âm nên từng số hạng bằng $0$, suy ra $y_i w_i = 0$ với mọi $i$. Chứng minh $x_j z_j = 0$ hoàn toàn tương tự.
+\end{proof}
+
+\subsubsection{(c) Từ nghiệm LCP đến cân bằng Nash}
+\begin{proof}
+Trước hết $x \ne 0$, vì nếu $x = 0$ thì $w = -\ones$, trái với $w \ge 0$. Tương tự $y \ne 0$. Đặt $\optcol = x/(\ones^T x)$ và $\optrow = y/(\ones^T y)$. Từ $y^T w = 0$ suy ra $y^T A x = \ones^T y$, do đó $y^{*T} A \optcol = 1/(\ones^T x)$. Với vector xác suất $\hat{y}$ bất kỳ,
+\[
+\hat{y}^T A \optcol = \frac{\hat{y}^T (\ones + w)}{\ones^T x} \ge \frac{1}{\ones^T x} = y^{*T} A \optcol .
+\]
+Chứng minh cho người chơi cột tương tự, dùng $x^T z = 0$.
+\end{proof}
+
+Như vậy, sau khi dịch dương, mỗi cân bằng Nash tương ứng với đúng một nghiệm của~\eqref{eq:m5_lcp}. Khác với LP, hệ này không có hàm mục tiêu, và điều kiện bù làm tập nghiệm nói chung không lồi.
+
+\subsubsection{Trường hợp riêng $B = -A$}
+Khi $B = -A$, hai điều kiện~\eqref{eq:m5_nash_row} và~\eqref{eq:m5_nash_col} gộp lại thành
+\[
+y^{*T} A x \le y^{*T} A \optcol \le y^T A \optcol \quad \text{với mọi } x, y,
+\]
+tức $(\optcol, \optrow)$ là điểm yên ngựa của $y^T A x$. Theo Định lý Minimax, đây chính là cặp nghiệm tối ưu của hai LP đối ngẫu. Do đó mọi cân bằng có cùng giá trị $\gameval$, tập cân bằng là tích của hai tập lồi, và các chiến lược tối ưu có thể hoán đổi cho nhau. Trò chơi tổng khác không nói chung không có các tính chất này.
+
+\subsection{Thuật toán Lemke--Howson và So sánh LP với LCP}
+
+Thuật toán Lemke--Howson~\cite{lemkehowson1964} giải~\eqref{eq:m5_lcp} bằng các phép xoay tương tự Simplex, xem gợi ý ở Bài tập 18.7~\cite{vanderbei2014}. Ta gán $m+n$ nhãn cho các cặp biến bù $(y_i, w_i)$ và $(x_j, z_j)$. Bắt đầu từ nghiệm giả tạo $x = 0$, $y = 0$, thuật toán bỏ một nhãn, đưa biến tương ứng vào cơ sở, rồi luân phiên xoay trên hai từ điển. Mỗi lần một biến rời cơ sở, biến bù của nó được đưa vào ở bước kế tiếp. Quá trình dừng khi nhãn đã bỏ xuất hiện trở lại (Thuật toán~\ref{alg:m5_lh}).
+
+\begin{algorithm}[t]
+\caption{Lemke--Howson}
+\label{alg:m5_lh}
+\begin{algorithmic}[1]
+\REQUIRE Ma trận chi phí $A, B$; nhãn bỏ $k$
+\ENSURE Một cân bằng Nash $(x^*, y^*)$
+\STATE Đổi sang ma trận lợi ích dương $P = c_A - A$, $Q = c_B - B$
+\STATE Lập hai từ điển cho $Q^T y \le \ones$ và $P x \le \ones$
+\STATE $v \leftarrow$ biến mang nhãn $k$
+\REPEAT
+\STATE Đưa $v$ vào cơ sở, chọn biến rời $u$ theo tỷ số từ điển
+\STATE $v \leftarrow$ biến bù của $u$
+\UNTIL{$u$ mang nhãn $k$}
+\STATE Chuẩn hóa $x, y$ thành vector xác suất
+\end{algorithmic}
+\end{algorithm}
+
+Trong cài đặt của nhóm, $c_A = \max a_{ij} + 1$ và $c_B = \max b_{ij} + 1$. Phép kiểm tra tỷ số theo thứ tự từ điển giúp tránh lặp vòng khi trò chơi suy biến. Mỗi nhãn bỏ cho một cân bằng, nhưng chạy hết $m+n$ nhãn vẫn không bảo đảm tìm đủ mọi cân bằng. Trường hợp xấu nhất, số bước xoay tăng theo hàm mũ~\cite{savani2006}.
+
+Để liệt kê cân bằng trên trò chơi nhỏ, nhóm dùng thêm \emph{Support Enumeration}: duyệt mọi cặp tập giá đỡ $(I, J)$, giải bài toán khả thi tuyến tính để các chiến lược trong giá đỡ đều là đáp trả tốt nhất, rồi lọc nghiệm trùng. Chi phí là $O(2^{m+n})$ bài toán LP nhỏ. Với trò chơi suy biến có vô hạn cân bằng, phương pháp chỉ trả về các điểm đại diện.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{So sánh trò chơi tổng bằng không và tổng khác không}
+\label{tab:m5_compare}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Tổng bằng không} & \textbf{Tổng khác không} \\
+\midrule
+Mô hình & Cặp LP đối ngẫu & LCP \\
+Độ phức tạp & Thuộc lớp P & PPAD-complete \\
+Giá trị & Duy nhất & Tùy cân bằng \\
+Tập nghiệm & Lồi & Có thể rời rạc \\
+Thuật toán & Simplex, điểm trong & Lemke--Howson \\
+Price of Anarchy & Không đáng quan tâm & Có ý nghĩa \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Việc tìm một cân bằng Nash của trò chơi hai người là PPAD-complete~\cite{chen2009}, nên khó có thuật toán đa thức tổng quát. \emph{Price of Anarchy} (PoA)~\cite{koutsoupias1999} đo tổn thất do hành vi ích kỷ:
+\begin{equation}
+\mathrm{PoA} = \frac{\max_{(x,y) \in \mathcal{N}} \; y^T (A+B) x}{\min_{i,j} (a_{ij} + b_{ij})},
+\label{eq:m5_poa}
+\end{equation}
+trong đó $\mathcal{N}$ là tập cân bằng Nash và mẫu số được giả sử dương. Lưu ý rằng phép dịch ở câu (a) giữ nguyên $\mathcal{N}$ nhưng làm PoA thay đổi, nên PoA chỉ có nghĩa khi gốc chi phí đã được cố định.
+
+\subsection{Thực nghiệm trên Trò chơi Kinh điển và Kiểm chứng $B = -A$}
+
+Ba trò chơi được dùng có ma trận chi phí như sau (viết theo dạng $A$; $B$):
+\begin{align*}
+\text{Prisoner's Dilemma:}\quad & \begin{bmatrix} 1 & 3 \\ 0 & 2 \end{bmatrix};\; \begin{bmatrix} 1 & 0 \\ 3 & 2 \end{bmatrix}, \\
+\text{Battle of the Sexes:}\quad & \begin{bmatrix} 1 & 3 \\ 3 & 2 \end{bmatrix};\; \begin{bmatrix} 2 & 3 \\ 3 & 1 \end{bmatrix}, \\
+\text{Chicken:}\quad & \begin{bmatrix} 2 & 3 \\ 1 & 12 \end{bmatrix};\; \begin{bmatrix} 2 & 1 \\ 3 & 12 \end{bmatrix}.
+\end{align*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Cân bằng Nash của ba trò chơi kinh điển}
+\label{tab:m5_results}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Trò chơi} & $y^*$ & $x^*$ & \textbf{Chi phí} & \textbf{PoA} \\
+\midrule
+Prisoner's D. & $(0,1)$ & $(0,1)$ & $(2,2)$ & $2$ \\
+\midrule
+Battle of S. & $(1,0)$ & $(1,0)$ & $(1,2)$ & \\
+ & $(0,1)$ & $(0,1)$ & $(2,1)$ & $14/9$ \\
+ & $(2/3,1/3)$ & $(1/3,2/3)$ & $(7/3,7/3)$ & \\
+\midrule
+Chicken & $(1,0)$ & $(0,1)$ & $(3,1)$ & \\
+ & $(0,1)$ & $(1,0)$ & $(1,3)$ & $1{,}05$ \\
+ & $(0{,}9;0{,}1)$ & $(0{,}9;0{,}1)$ & $(2{,}1;2{,}1)$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:m5_results} cho thấy ba hiện tượng khác nhau. Prisoner's Dilemma có cân bằng duy nhất là cả hai cùng khai, với tổng chi phí gấp đôi phương án cùng im lặng. Battle of the Sexes có hai cân bằng thuần và một cân bằng hỗn hợp; cân bằng hỗn hợp công bằng hơn nhưng tổng chi phí cao nhất. Chicken cũng có ba cân bằng, trong đó cân bằng hỗn hợp vẫn chịu xác suất va chạm $1\%$. Phần dư của hệ~\eqref{eq:m5_lcp} trên mọi nghiệm đều ở mức sai số máy ($\le 10^{-15}$).
+
+Để kiểm chứng tính nhất quán, ta đặt $B = -A$ với $A$ là ma trận Altered Paper--Scissors--Rock. Cả LP Minimax và Support Enumeration đều cho $x^* = (40, 36, 26)^T/102$, $y^* = (62, 27, 13)^T/102$ và $\gameval = -16/102$, khớp với~\cite{vanderbei2014}.
+
+\subsubsection{So sánh hai bộ giải}
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Kết quả Lemke--Howson khi chạy với mọi nhãn bỏ}
+\label{tab:m5_lh}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Trò chơi} & \textbf{Số bước xoay} & \textbf{LH tìm được} & \textbf{Tổng số} \\
+\midrule
+Prisoner's Dilemma & 2--3 & 1 & 1 \\
+Battle of the Sexes & 2 & 2 & 3 \\
+Chicken & 2 & 2 & 3 \\
+Security Game & 6 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:m5_lh} cho thấy Lemke--Howson không tìm được cân bằng hỗn hợp của Battle of the Sexes và Chicken dù đổi nhãn bỏ. Nguyên nhân là các đường đi xuất phát từ nghiệm giả tạo chỉ kết thúc ở cân bằng có chỉ số $+1$, trong khi hai cân bằng hỗn hợp này có chỉ số $-1$~\cite{shapley1974}. Vì vậy Lemke--Howson phù hợp khi chỉ cần một cân bằng, còn muốn liệt kê đầy đủ trên trò chơi nhỏ thì dùng Support Enumeration.
+
+\subsection{Ứng dụng: Trò chơi An ninh giữa Phòng thủ và Tấn công}
+
+Một đội an ninh (hàng) chỉ đủ nguồn lực bảo vệ một trong ba máy chủ, còn kẻ tấn công (cột) chọn một máy chủ để đánh. Gọi $d_j$ là thiệt hại của bên thủ và $r_j$ là lợi ích của bên công khi tấn công thành công mục tiêu $j$; $p$ là mức phạt khi bị bắt. Chi phí được định nghĩa:
+\begin{equation}
+a_{ij} = \begin{cases} 0 & i = j \\ d_j & i \ne j \end{cases}, \qquad
+b_{ij} = \begin{cases} p & i = j \\ -r_j & i \ne j \end{cases}.
+\end{equation}
+Phiên bản tổng bằng không đặt $B = -A$, tức là giả sử kẻ tấn công chỉ muốn tối đa hóa thiệt hại của bên thủ. Thực nghiệm dùng $d = (5, 10, 3)$, $r = (4, 8, 5)$ và $p = 2$ cho (Web, Database, Mail).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m5/fig_m5_security.pdf}
+\caption{Chiến lược hỗn hợp của hai bên theo mô hình LP và mô hình Nash.}
+\label{fig:m5_security}
+\end{figure}
+
+Mô hình LP cho $y^* = (1/3, 2/3, 0)^T$, $x^* = (2/3, 1/3, 0)^T$ và $\gameval = 10/3$: máy chủ Mail bị bỏ qua hoàn toàn vì giá trị thấp đối với bên thủ. Mô hình tổng khác không có cân bằng duy nhất $y^* = (8, 22, 13)^T/43$, $x^* = (6, 3, 10)^T/19$, với chi phí bên thủ $60/19 \approx 3{,}16$. Lúc này Mail trở thành mục tiêu bị đánh nhiều nhất (Hình~\ref{fig:m5_security}).
+
+Có thể kiểm chứng nghiệm này bằng tay. Vì cả ba mục tiêu đều nằm trong giá đỡ, kẻ tấn công phải có chi phí kỳ vọng $c$ bằng nhau trên mọi cột:
+\[
+(r_j + p)\, y_j - r_j = c \;\Rightarrow\; y_j = \frac{c + r_j}{r_j + p}, \quad \sum_j y_j = 1 .
+\]
+Với số liệu trên, $\frac{c+4}{6} + \frac{c+8}{10} + \frac{c+5}{7} = 1$, suy ra $c = -124/43$. Tương tự, bên thủ bàng quan giữa ba hàng khi $d_j x_j$ không đổi, nên $x_j \propto 1/d_j$.
+
+\begin{remark}
+Ở cân bằng hỗn hợp toàn phần, mỗi người chơi chọn xác suất để đối thủ bàng quan. Vì vậy $y^*$ chỉ phụ thuộc $(r, p)$: từ $(r_j + p)\, y_j - r_j = \text{const}$. Ngược lại, $x^*$ chỉ phụ thuộc $d$: từ $d_j x_j = \text{const}$.
+\end{remark}
+
+Nếu bên thủ dùng $y^*$ của mô hình LP trong khi kẻ tấn công thực sự tối ưu theo $B$ và quan sát được $y^*$, kẻ tấn công sẽ đánh Mail và bên thủ chịu chi phí $3$. Con số này thấp hơn cả chi phí tại cân bằng Nash, nên không thể kết luận rằng mô hình tổng khác không luôn có lợi hơn cho bên thủ. Hai con số dựa trên hai giả thiết thông tin khác nhau: Nash giả sử chọn đồng thời, còn trường hợp quan sát được là kiểu Stackelberg, vốn được nghiên cứu nhiều trong các trò chơi an ninh~\cite{korzhyk2011}. Giá trị $10/3$ của LP vẫn là mức bảo đảm trong trường hợp xấu nhất, không phụ thuộc vào mục tiêu của kẻ tấn công.
+
+Mô hình còn đơn giản: chỉ có một đơn vị phòng thủ, bảo vệ được thì chặn hoàn toàn, và các tham số được giả sử là hiểu biết chung. Hướng mở rộng gồm nhiều đơn vị phòng thủ, xác suất phát hiện nhỏ hơn $1$ và thông tin không đầy đủ.
