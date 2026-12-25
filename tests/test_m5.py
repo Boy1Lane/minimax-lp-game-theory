@@ -108,3 +108,25 @@ def test_lemke_howson_random_games(seed):
     B = rng.integers(-5, 6, size=(m, n))
     for x, y in lemke_howson_all(A, B):
         assert is_nash(A, B, x, y, 1e-7)
+
+
+# --- Security Game ---
+from src.m5_bimatrix_lcp.security import compare, security_game
+
+
+def test_security_game_shapes_and_costs():
+    A, B = security_game([5, 10], [4, 8], penalty=2)
+    np.testing.assert_allclose(A, [[0, 10], [5, 0]])
+    np.testing.assert_allclose(B, [[2, -8], [-4, 2]])
+
+
+def test_security_game_equilibria():
+    result = compare()
+    assert result["nash"]
+    for r in result["nash"]:
+        assert is_nash(result["A"], result["B"], r["x"], r["y"], 1e-7)
+
+
+def test_security_game_invalid_input():
+    with pytest.raises(ValueError):
+        security_game([1, 2], [1, 2, 3])
