@@ -51,3 +51,35 @@ def test_nash_lcp_roundtrip(A, B, x, y):
 def test_trivial_solution_rejected():
     with pytest.raises(ValueError):
         lcp_to_nash([0, 0], [0, 0])
+
+# --- Support Enumeration ---
+from src.core import solve_matrix_game
+from src.m5_bimatrix_lcp.support_enum import support_enumeration
+
+# Chi phí = -payoff
+BOS_A = np.array([[-2, 0], [0, -1]])
+BOS_B = np.array([[-1, 0], [0, -2]])
+CHICKEN_A = np.array([[0, 1], [-1, 10]])
+ALTERED_PSR = np.array([[0, 1, -2], [-3, 0, 4], [5, -6, 0]])
+
+
+@pytest.mark.parametrize(
+    "A, B, count",
+    [(PD_A, PD_B, 1), (BOS_A, BOS_B, 3), (CHICKEN_A, CHICKEN_A.T, 3)],
+)
+def test_equilibrium_count(A, B, count):
+    equilibria = support_enumeration(A, B)
+    assert len(equilibria) == count
+    Ap, Bp, _, _ = shift_positive(A, B)
+    for x, y in equilibria:
+        x_lcp, y_lcp = nash_to_lcp(Ap, Bp, x, y)
+        assert max(lcp_residuals(Ap, Bp, x_lcp, y_lcp).values()) < 1e-7
+
+
+def test_zero_sum_matches_core_lp():
+    value = solve_matrix_game(ALTERED_PSR).value
+    equilibria = support_enumeration(ALTERED_PSR, -ALTERED_PSR)
+    assert equilibria
+    for x, y in equilibria:
+        assert y @ ALTERED_PSR @ x == pytest.approx(value)
+        assert value == pytest.approx(-16 / 102)
