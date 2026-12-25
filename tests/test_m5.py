@@ -83,3 +83,28 @@ def test_zero_sum_matches_core_lp():
     for x, y in equilibria:
         assert y @ ALTERED_PSR @ x == pytest.approx(value)
         assert value == pytest.approx(-16 / 102)
+
+
+# --- Lemke-Howson ---
+from src.m5_bimatrix_lcp.lemke_howson import lemke_howson, lemke_howson_all
+
+
+@pytest.mark.parametrize(
+    "A, B",
+    [(PD_A, PD_B), (BOS_A, BOS_B), (CHICKEN_A, CHICKEN_A.T),
+     (ALTERED_PSR, -ALTERED_PSR), (np.zeros((3, 2)), np.zeros((3, 2)))],
+)
+def test_lemke_howson_every_label(A, B):
+    for k in range(sum(A.shape)):
+        x, y, _ = lemke_howson(A, B, k)
+        assert is_nash(A, B, x, y, 1e-7)
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_lemke_howson_random_games(seed):
+    rng = np.random.default_rng(seed)
+    m, n = rng.integers(2, 7, size=2)
+    A = rng.integers(-5, 6, size=(m, n))
+    B = rng.integers(-5, 6, size=(m, n))
+    for x, y in lemke_howson_all(A, B):
+        assert is_nash(A, B, x, y, 1e-7)
