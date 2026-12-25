@@ -130,3 +130,17 @@ def test_security_game_equilibria():
 def test_security_game_invalid_input():
     with pytest.raises(ValueError):
         security_game([1, 2], [1, 2, 3])
+
+
+# --- Streamlit ---
+def test_streamlit_page_smoke():
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    page = Path(__file__).parents[1] / "demo/pages/5_Bimatrix_LCP_Security.py"
+    app = AppTest.from_file(str(page), default_timeout=30).run()
+    assert not app.exception
+    for name in ["Battle of the Sexes", "Chicken", "Tự nhập"]:
+        app.selectbox[0].select(name).run()
+        assert not app.exception
