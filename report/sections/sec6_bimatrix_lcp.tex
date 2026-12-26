@@ -1,4 +1,4 @@
-﻿% ==============================================================================
+% ==============================================================================
 % PHỤ TRÁCH: Thành viên 5 (nhánh tv5/bimatrix-lcp-security)
 % PHẠM VI: Exercise 11.7 (Bimatrix & LCP), Lemke-Howson & Security Game
 % ==============================================================================
@@ -54,6 +54,22 @@ Chứng minh cho người chơi cột tương tự, dùng $x^T z = 0$.
 
 Như vậy, sau khi dịch dương, mỗi cân bằng Nash tương ứng với đúng một nghiệm của~\eqref{eq:m5_lcp}. Khác với LP, hệ này không có hàm mục tiêu, và điều kiện bù làm tập nghiệm nói chung không lồi.
 
+\subsubsection{Đặc trưng theo giá đỡ}
+Gọi $\mathrm{supp}(y) = \{i : y_i > 0\}$. Cặp $(\optcol, \optrow)$ là cân bằng Nash khi và chỉ khi mọi chiến lược thuần trong giá đỡ đều là đáp trả tốt nhất:
+\begin{equation}
+i \in \mathrm{supp}(\optrow) \Rightarrow (A\optcol)_i = \min_k (A\optcol)_k,
+\label{eq:m5_support}
+\end{equation}
+và tương tự $j \in \mathrm{supp}(\optcol) \Rightarrow (B^T\optrow)_j = \min_l (B^T\optrow)_l$.
+\begin{proof}
+Đặt $\mu = \min_k (A\optcol)_k$. Ta có $y^{*T} A \optcol - \mu = \sum_i y^*_i [(A\optcol)_i - \mu]$, là tổng các số hạng không âm. Điều kiện~\eqref{eq:m5_nash_row} tương đương $y^{*T} A \optcol = \mu$, tức mọi số hạng đều bằng $0$. Phần còn lại chứng minh tương tự.
+\end{proof}
+
+Đặc trưng này là cơ sở của Support Enumeration và chính là điều kiện bù trong~\eqref{eq:m5_lcp}.
+
+\subsubsection{Ví dụ: Battle of the Sexes}
+Với $A = \bigl[\begin{smallmatrix} 1 & 3 \\ 3 & 2 \end{smallmatrix}\bigr]$ và $B = \bigl[\begin{smallmatrix} 2 & 3 \\ 3 & 1 \end{smallmatrix}\bigr]$, xét giá đỡ đầy đủ. Người hàng bàng quan khi $x_1 + 3x_2 = 3x_1 + 2x_2$, suy ra $\optcol = (1/3, 2/3)^T$. Người cột bàng quan khi $2y_1 + 3y_2 = 3y_1 + y_2$, suy ra $\optrow = (2/3, 1/3)^T$. Cả hai cùng chịu chi phí $7/3$. Theo câu (b), nghiệm LCP tương ứng là $x = (1/7, 2/7)^T$ và $y = (2/7, 1/7)^T$; thay vào được $Ax = \ones$ và $B^T y = \ones$, nên $w = z = 0$.
+
 \subsubsection{Trường hợp riêng $B = -A$}
 Khi $B = -A$, hai điều kiện~\eqref{eq:m5_nash_row} và~\eqref{eq:m5_nash_col} gộp lại thành
 \[
@@ -81,6 +97,13 @@ Thuật toán Lemke--Howson~\cite{lemkehowson1964} giải~\eqref{eq:m5_lcp} bằ
 \STATE Chuẩn hóa $x, y$ thành vector xác suất
 \end{algorithmic}
 \end{algorithm}
+
+Để minh họa, xét lại Battle of the Sexes với $c_A = c_B = 4$, khi đó $P = \bigl[\begin{smallmatrix} 3 & 1 \\ 1 & 2 \end{smallmatrix}\bigr]$ và $Q = \bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 3 \end{smallmatrix}\bigr]$. Hai hệ ràng buộc là
+\begin{align*}
+2y_1 + y_2 &\le 1, & y_1 + 3y_2 &\le 1; \\
+3x_1 + x_2 &\le 1, & x_1 + 2x_2 &\le 1.
+\end{align*}
+Bỏ nhãn của $y_1$ và đưa $y_1$ vào cơ sở: tỷ số nhỏ nhất $1/2$ đạt ở ràng buộc thứ nhất, biến bù của $x_1$ rời cơ sở. Do đó bước kế đưa $x_1$ vào: tỷ số nhỏ nhất $1/3$ làm biến bù của $y_1$ rời cơ sở. Nhãn đã bỏ xuất hiện lại nên thuật toán dừng sau hai bước xoay, với $y = (1/2, 0)^T$, $x = (1/3, 0)^T$. Chuẩn hóa được cân bằng thuần $\optrow = \optcol = (1, 0)^T$.
 
 Trong cài đặt của nhóm, $c_A = \max a_{ij} + 1$ và $c_B = \max b_{ij} + 1$. Phép kiểm tra tỷ số theo thứ tự từ điển giúp tránh lặp vòng khi trò chơi suy biến. Mỗi nhãn bỏ cho một cân bằng, nhưng chạy hết $m+n$ nhãn vẫn không bảo đảm tìm đủ mọi cân bằng. Trường hợp xấu nhất, số bước xoay tăng theo hàm mũ~\cite{savani2006}.
 
@@ -111,6 +134,8 @@ Việc tìm một cân bằng Nash của trò chơi hai người là PPAD-comple
 \label{eq:m5_poa}
 \end{equation}
 trong đó $\mathcal{N}$ là tập cân bằng Nash và mẫu số được giả sử dương. Lưu ý rằng phép dịch ở câu (a) giữ nguyên $\mathcal{N}$ nhưng làm PoA thay đổi, nên PoA chỉ có nghĩa khi gốc chi phí đã được cố định.
+
+Chẳng hạn với Battle of the Sexes, cộng thêm $k$ vào cả $A$ và $B$ cho $\mathrm{PoA}(k) = (14/3 + 2k)/(3 + 2k)$, giảm từ $14/9$ về $1$ khi $k \to \infty$ dù hành vi của người chơi không đổi.
 
 \subsection{Thực nghiệm trên Trò chơi Kinh điển và Kiểm chứng $B = -A$}
 
@@ -168,6 +193,25 @@ Security Game & 6 & 1 & 1 \\
 
 Bảng~\ref{tab:m5_lh} cho thấy Lemke--Howson không tìm được cân bằng hỗn hợp của Battle of the Sexes và Chicken dù đổi nhãn bỏ. Nguyên nhân là các đường đi xuất phát từ nghiệm giả tạo chỉ kết thúc ở cân bằng có chỉ số $+1$, trong khi hai cân bằng hỗn hợp này có chỉ số $-1$~\cite{shapley1974}. Vì vậy Lemke--Howson phù hợp khi chỉ cần một cân bằng, còn muốn liệt kê đầy đủ trên trò chơi nhỏ thì dùng Support Enumeration.
 
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Trò chơi ngẫu nhiên $n \times n$ (20 ván mỗi kích thước)}
+\label{tab:m5_random}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$n$ & \textbf{Số NE (SE)} & \textbf{Số NE (LH)} & \textbf{Bước TB} & \textbf{Bước max} \\
+\midrule
+2 & 1,00 & 1,00 & 2,98 & 5 \\
+3 & 1,80 & 1,35 & 3,90 & 9 \\
+4 & 2,70 & 1,65 & 4,20 & 16 \\
+5 & 2,80 & 1,65 & 5,14 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Để kiểm tra ngoài các ví dụ nhỏ, nhóm sinh ngẫu nhiên các ma trận chi phí có phần tử nguyên đều trên $[0, 99]$ (mã nguồn \texttt{random\_benchmark.py}, hạt giống $2026 + n$). Bảng~\ref{tab:m5_random} cho thấy số bước xoay trung bình tăng chậm theo $n$, nhưng khoảng cách giữa số cân bằng mà hai phương pháp tìm được lớn dần. Đây là quan sát trên mẫu nhỏ, không phản ánh trường hợp xấu nhất của Lemke--Howson. Ngược lại, số cặp giá đỡ $(2^n - 1)^2$ tăng từ $9$ lên $961$, nên Support Enumeration chỉ phù hợp với $n$ nhỏ.
+
 \subsection{Ứng dụng: Trò chơi An ninh giữa Phòng thủ và Tấn công}
 
 Một đội an ninh (hàng) chỉ đủ nguồn lực bảo vệ một trong ba máy chủ, còn kẻ tấn công (cột) chọn một máy chủ để đánh. Gọi $d_j$ là thiệt hại của bên thủ và $r_j$ là lợi ích của bên công khi tấn công thành công mục tiêu $j$; $p$ là mức phạt khi bị bắt. Chi phí được định nghĩa:
@@ -184,7 +228,7 @@ Phiên bản tổng bằng không đặt $B = -A$, tức là giả sử kẻ t�
 \label{fig:m5_security}
 \end{figure}
 
-Mô hình LP cho $y^* = (1/3, 2/3, 0)^T$, $x^* = (2/3, 1/3, 0)^T$ và $\gameval = 10/3$: máy chủ Mail bị bỏ qua hoàn toàn vì giá trị thấp đối với bên thủ. Mô hình tổng khác không có cân bằng duy nhất $y^* = (8, 22, 13)^T/43$, $x^* = (6, 3, 10)^T/19$, với chi phí bên thủ $60/19 \approx 3{,}16$. Lúc này Mail trở thành mục tiêu bị đánh nhiều nhất (Hình~\ref{fig:m5_security}).
+Mô hình LP cho $y^* = (1/3, 2/3, 0)^T$, $x^* = (2/3, 1/3, 0)^T$ và $\gameval = 10/3$: máy chủ Mail bị bỏ qua hoàn toàn vì giá trị thấp đối với bên thủ. Mô hình tổng khác không lại cho một cân bằng duy nhất, $y^* = (8, 22, 13)^T/43$, $x^* = (6, 3, 10)^T/19$, với chi phí bên thủ $60/19 \approx 3{,}16$. Lúc này Mail trở thành mục tiêu bị đánh nhiều nhất (Hình~\ref{fig:m5_security}).
 
 Có thể kiểm chứng nghiệm này bằng tay. Vì cả ba mục tiêu đều nằm trong giá đỡ, kẻ tấn công phải có chi phí kỳ vọng $c$ bằng nhau trên mọi cột:
 \[
@@ -197,5 +241,25 @@ Với số liệu trên, $\frac{c+4}{6} + \frac{c+8}{10} + \frac{c+5}{7} = 1$, s
 \end{remark}
 
 Nếu bên thủ dùng $y^*$ của mô hình LP trong khi kẻ tấn công thực sự tối ưu theo $B$ và quan sát được $y^*$, kẻ tấn công sẽ đánh Mail và bên thủ chịu chi phí $3$. Con số này thấp hơn cả chi phí tại cân bằng Nash, nên không thể kết luận rằng mô hình tổng khác không luôn có lợi hơn cho bên thủ. Hai con số dựa trên hai giả thiết thông tin khác nhau: Nash giả sử chọn đồng thời, còn trường hợp quan sát được là kiểu Stackelberg, vốn được nghiên cứu nhiều trong các trò chơi an ninh~\cite{korzhyk2011}. Giá trị $10/3$ của LP vẫn là mức bảo đảm trong trường hợp xấu nhất, không phụ thuộc vào mục tiêu của kẻ tấn công.
+
+\subsubsection{Độ nhạy theo mức phạt}
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Cân bằng Nash của Security Game theo mức phạt $p$}
+\label{tab:m5_penalty}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$p$ & $y^*$ (Web, DB, Mail) & \textbf{CP thủ} & \textbf{CP công} \\
+\midrule
+0 & $(0{,}130;\, 0{,}565;\, 0{,}304)$ & 3,16 & $-3{,}48$ \\
+2 & $(0{,}186;\, 0{,}512;\, 0{,}302)$ & 3,16 & $-2{,}88$ \\
+5 & $(0{,}229;\, 0{,}466;\, 0{,}306)$ & 3,16 & $-1{,}94$ \\
+10 & $(0{,}262;\, 0{,}426;\, 0{,}311)$ & 3,16 & $-0{,}33$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:m5_penalty} giữ nguyên $d, r$ và thay đổi $p$. Chiến lược tấn công $x^*$ cùng chi phí bên thủ không đổi, đúng như Nhận xét ở trên. Mức phạt chỉ làm thay đổi cách bên thủ phân bổ và làm giảm lợi ích của kẻ tấn công. Khi $p$ lớn, hình phạt át dần khác biệt về giá trị mục tiêu nên $y^*$ tiến về phân bố đều. Do đó tăng mức phạt không tự làm giảm thiệt hại của bên thủ trong mô hình Nash.
 
 Mô hình còn đơn giản: chỉ có một đơn vị phòng thủ, bảo vệ được thì chặn hoàn toàn, và các tham số được giả sử là hiểu biết chung. Hướng mở rộng gồm nhiều đơn vị phòng thủ, xác suất phát hiện nhỏ hơn $1$ và thông tin không đầy đủ.
