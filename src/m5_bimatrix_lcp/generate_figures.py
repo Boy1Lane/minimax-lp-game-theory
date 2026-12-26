@@ -1,4 +1,4 @@
-﻿"""Sinh hình cho Sec VI: chiến lược LP và Nash của Security Game."""
+"""Sinh hình cho Sec VI: chiến lược LP và Nash của Security Game."""
 
 from pathlib import Path
 
@@ -34,5 +34,21 @@ def main():
     print("Saved", OUT / "fig_m5_security.pdf")
 
 
+def penalty_figure():
+    penalties = np.linspace(0, 50, 26)
+    ys = np.array([compare(penalty=p)["nash"][0]["y"] for p in penalties])
+    fig, ax = plt.subplots(figsize=(3.5, 2.4))
+    for i, (name, style) in enumerate(zip(TARGETS, ["-", "--", ":"])):
+        ax.plot(penalties, ys[:, i], style, label=name)
+    ax.axhline(1 / 3, color="gray", linewidth=0.8)
+    ax.set_xlabel("Mức phạt p")
+    ax.set_ylabel("Xác suất bảo vệ")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_m5_penalty.pdf")
+    print("Saved", OUT / "fig_m5_penalty.pdf")
+
+
 if __name__ == "__main__":
     main()
+    penalty_figure()

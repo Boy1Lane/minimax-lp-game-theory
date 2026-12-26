@@ -77,6 +77,22 @@ y^{*T} A x \le y^{*T} A \optcol \le y^T A \optcol \quad \text{với mọi } x, y
 \]
 tức $(\optcol, \optrow)$ là điểm yên ngựa của $y^T A x$. Theo Định lý Minimax, đây chính là cặp nghiệm tối ưu của hai LP đối ngẫu. Do đó mọi cân bằng có cùng giá trị $\gameval$, tập cân bằng là tích của hai tập lồi, và các chiến lược tối ưu có thể hoán đổi cho nhau. Trò chơi tổng khác không nói chung không có các tính chất này.
 
+\subsubsection{Liên hệ giữa LCP và Đối ngẫu LP}
+Cặp LP đối ngẫu $\max\{c^T x : Gx \le h, x \ge 0\}$ và $\min\{h^T y : G^T y \ge c, y \ge 0\}$ cũng viết được thành một LCP. Đặt $w = h - Gx$ và $z = G^T y - c$, điều kiện tối ưu là
+\begin{equation}
+\begin{bmatrix} w \\ z \end{bmatrix} =
+\begin{bmatrix} h \\ -c \end{bmatrix} +
+\begin{bmatrix} 0 & -G \\ G^T & 0 \end{bmatrix}
+\begin{bmatrix} y \\ x \end{bmatrix},
+\label{eq:m5_lp_lcp}
+\end{equation}
+với $u = (y, x) \ge 0$, $s = (w, z) \ge 0$ và $u^T s = 0$. Ma trận $M$ trong~\eqref{eq:m5_lp_lcp} phản đối xứng, tức $u^T M u = 0$.
+\begin{proof}[Tập nghiệm là tập lồi]
+Cho hai nghiệm $(u_1, s_1)$ và $(u_2, s_2)$. Vì $s_1 - s_2 = M(u_1 - u_2)$ nên $(u_1 - u_2)^T (s_1 - s_2) = 0$. Khai triển và dùng $u_1^T s_1 = u_2^T s_2 = 0$, ta được $u_1^T s_2 + u_2^T s_1 = 0$. Cả hai số hạng không âm nên đều bằng $0$. Do đó mọi tổ hợp lồi của hai nghiệm vẫn thỏa điều kiện bù.
+\end{proof}
+
+Ngược lại, ma trận của~\eqref{eq:m5_lcp}, viết dưới dạng $s = q + Mu$, có $u^T M u = y^T (A + B) x$. Với $A, B > 0$, biểu thức này dương khi $x, y \ne 0$, nên lập luận trên không còn áp dụng. Do đó tập nghiệm có thể không lồi, như ba cân bằng rời rạc của Battle of the Sexes. Trò chơi tổng bằng không vẫn giữ được tính lồi nhờ quy được về cặp LP có dạng~\eqref{eq:m5_lp_lcp}.
+
 \subsection{Thuật toán Lemke--Howson và So sánh LP với LCP}
 
 Thuật toán Lemke--Howson~\cite{lemkehowson1964} giải~\eqref{eq:m5_lcp} bằng các phép xoay tương tự Simplex, xem gợi ý ở Bài tập 18.7~\cite{vanderbei2014}. Ta gán $m+n$ nhãn cho các cặp biến bù $(y_i, w_i)$ và $(x_j, z_j)$. Bắt đầu từ nghiệm giả tạo $x = 0$, $y = 0$, thuật toán bỏ một nhãn, đưa biến tương ứng vào cơ sở, rồi luân phiên xoay trên hai từ điển. Mỗi lần một biến rời cơ sở, biến bù của nó được đưa vào ở bước kế tiếp. Quá trình dừng khi nhãn đã bỏ xuất hiện trở lại (Thuật toán~\ref{alg:m5_lh}).
@@ -127,6 +143,23 @@ Price of Anarchy & Không đáng quan tâm & Có ý nghĩa \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{algorithm}[t]
+\caption{Support Enumeration}
+\label{alg:m5_se}
+\begin{algorithmic}[1]
+\REQUIRE Ma trận chi phí $A, B$ cỡ $m \times n$
+\ENSURE Tập cân bằng Nash đại diện $\mathcal{N}$
+\STATE $\mathcal{N} \leftarrow \emptyset$
+\FORALL{$I \subseteq \{1..m\}$, $J \subseteq \{1..n\}$ khác rỗng}
+\STATE Tìm $x$ có giá đỡ trong $J$ sao cho mọi $i \in I$ là đáp trả tốt nhất
+\STATE Tìm $y$ có giá đỡ trong $I$ sao cho mọi $j \in J$ là đáp trả tốt nhất
+\IF{cả hai bài toán khả thi và $(x, y)$ là cân bằng Nash}
+\STATE Thêm $(x, y)$ vào $\mathcal{N}$ nếu chưa có
+\ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
 
 Việc tìm một cân bằng Nash của trò chơi hai người là PPAD-complete~\cite{chen2009}, nên khó có thuật toán đa thức tổng quát. \emph{Price of Anarchy} (PoA)~\cite{koutsoupias1999} đo tổn thất do hành vi ích kỷ:
 \begin{equation}
@@ -228,7 +261,7 @@ Phiên bản tổng bằng không đặt $B = -A$, tức là giả sử kẻ t�
 \label{fig:m5_security}
 \end{figure}
 
-Mô hình LP cho $y^* = (1/3, 2/3, 0)^T$, $x^* = (2/3, 1/3, 0)^T$ và $\gameval = 10/3$: máy chủ Mail bị bỏ qua hoàn toàn vì giá trị thấp đối với bên thủ. Mô hình tổng khác không lại cho một cân bằng duy nhất, $y^* = (8, 22, 13)^T/43$, $x^* = (6, 3, 10)^T/19$, với chi phí bên thủ $60/19 \approx 3{,}16$. Lúc này Mail trở thành mục tiêu bị đánh nhiều nhất (Hình~\ref{fig:m5_security}).
+Mô hình LP cho $y^* = (1/3, 2/3, 0)^T$, $x^* = (2/3, 1/3, 0)^T$ và $\gameval = 10/3$: máy chủ Mail bị bỏ qua hoàn toàn vì giá trị thấp đối với bên thủ. Ngược lại, mô hình tổng khác~$0$ có đúng một cân bằng: $y^* = (8, 22, 13)^T/43$, $x^* = (6, 3, 10)^T/19$, với chi phí bên thủ $60/19 \approx 3{,}16$. Lúc này Mail trở thành mục tiêu bị đánh nhiều nhất (Hình~\ref{fig:m5_security}).
 
 Có thể kiểm chứng nghiệm này bằng tay. Vì cả ba mục tiêu đều nằm trong giá đỡ, kẻ tấn công phải có chi phí kỳ vọng $c$ bằng nhau trên mọi cột:
 \[
@@ -262,4 +295,23 @@ $p$ & $y^*$ (Web, DB, Mail) & \textbf{CP thủ} & \textbf{CP công} \\
 
 Bảng~\ref{tab:m5_penalty} giữ nguyên $d, r$ và thay đổi $p$. Chiến lược tấn công $x^*$ cùng chi phí bên thủ không đổi, đúng như Nhận xét ở trên. Mức phạt chỉ làm thay đổi cách bên thủ phân bổ và làm giảm lợi ích của kẻ tấn công. Khi $p$ lớn, hình phạt át dần khác biệt về giá trị mục tiêu nên $y^*$ tiến về phân bố đều. Do đó tăng mức phạt không tự làm giảm thiệt hại của bên thủ trong mô hình Nash.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{m5/fig_m5_penalty.pdf}
+\caption{Chiến lược phòng thủ $y^*$ tại cân bằng Nash theo mức phạt $p$.}
+\label{fig:m5_penalty}
+\end{figure}
+
+Hình~\ref{fig:m5_penalty} mở rộng khảo sát đến $p = 50$. Xác suất bảo vệ Web tăng, Database giảm, còn Mail gần như không đổi. Cả ba cùng hội tụ chậm về $1/3$.
+
 Mô hình còn đơn giản: chỉ có một đơn vị phòng thủ, bảo vệ được thì chặn hoàn toàn, và các tham số được giả sử là hiểu biết chung. Hướng mở rộng gồm nhiều đơn vị phòng thủ, xác suất phát hiện nhỏ hơn $1$ và thông tin không đầy đủ.
+
+\subsection{Tổng kết}
+Các kết quả chính của mục này gồm:
+\begin{itemize}
+\item Cân bằng Nash của trò chơi hai ma trận chi phí tương ứng một--một với nghiệm của LCP~\eqref{eq:m5_lcp} sau khi dịch $A, B$ về dương (Bài tập 11.7).
+\item Trò chơi tổng bằng không quy được về cặp LP đối ngẫu nên có giá trị duy nhất và tập nghiệm lồi. Trò chơi tổng khác không có thể có nhiều cân bằng rời rạc với chi phí khác nhau.
+\item Lemke--Howson phù hợp để tìm nhanh một cân bằng, còn Support Enumeration dùng để liệt kê và kiểm chứng trên trò chơi nhỏ.
+\item Trong Security Game, giả thiết về mục tiêu của kẻ tấn công và về thông tin quyết định chiến lược nên dùng. Mô hình phức tạp hơn không tự bảo đảm chi phí thấp hơn.
+\end{itemize}
+
