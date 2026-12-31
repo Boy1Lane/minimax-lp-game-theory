@@ -1,11 +1,7 @@
-% ==============================================================================
-% PHỤ TRÁCH: Thành viên 1 tổng hợp cuối kỳ từ 5 nhánh (tv1..tv5)
-% ĐỊNH MỨC: ~0.5 trang
-% ==============================================================================
-
+% TV1: Kết luận tổng hợp các kết quả của báo cáo.
 \section{Kết luận và Hướng phát triển}
 \label{sec:conclusion}
 
-% TODO [TV1 - Giai đoạn 2]: Tổng hợp ngắn 5 kết quả chính tương ứng 5 mục II-VI
-% và hướng mở rộng (trò chơi nhiều người, Extensive-form LP kích thước lớn).
-Phần kết luận tổng hợp sẽ được hoàn thiện ở Giai đoạn 2 sau khi ghép bài của 5 thành viên.
+Báo cáo đã khảo sát trò chơi ma trận như một ứng dụng trực tiếp của quy hoạch tuyến tính. Với trò chơi hai người hữu hạn tổng bằng không, chiến lược hỗn hợp đưa bài toán bảo đảm của mỗi bên về hai LP đối ngẫu; đối ngẫu mạnh cho giá trị Minimax chung và bảo đảm tồn tại nghiệm tối ưu. Các phần tiếp theo cụ thể hóa khung này bằng Simplex Dictionary chính xác và khử chiến lược bị thống trị, mô hình Kuhn Poker cùng phân tích bluff/underbid, các trò chơi cổ điển và bài toán LCP cho trò chơi bimatrix. Những module phần mềm và demo giúp tái lập các nghiệm, so sánh chiến lược và quan sát ảnh hưởng của tham số.
+
+Kết quả cũng cho thấy phạm vi áp dụng của LP cần được nêu rõ. Trò chơi tổng bằng không có thể giải bằng LP với giá trị chung; trò chơi tổng quát đòi hỏi mô hình cân bằng khác, chẳng hạn LCP. Một hướng phát triển tự nhiên là mở rộng mô hình sang trò chơi nhiều người và dạng extensive-form, đồng thời nghiên cứu phương pháp giải có thể khai thác cấu trúc thưa để xử lý không gian chiến lược lớn.

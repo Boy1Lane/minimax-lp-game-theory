@@ -1,7 +1,4 @@
-% ==============================================================================
-% PHỤ TRÁCH: Thành viên 1 (nhánh tv1/theory-minimax-geometry)
-% ĐỊNH MỨC: ~1.0 - 1.5 trang (bao gồm Abstract, Keywords và Section I)
-% ==============================================================================
+% TV1: Giới thiệu chung của báo cáo.
 
 \begin{abstract}
 Báo cáo trình bày mối liên hệ chặt chẽ giữa Quy hoạch Tuyến tính (Linear Programming --- LP) và Lý thuyết Trò chơi hai người tổng bằng không hữu hạn dựa trên Chương 11 giáo trình của R.~J.~Vanderbei~\cite{vanderbei2014}. Thay vì sử dụng Định lý Điểm bất động Brouwer như chứng minh gốc năm 1928 của John von Neumann~\cite{vonneumann1928}, Định lý Minimax được chứng minh trực tiếp thông qua Định lý Đối ngẫu Mạnh trong LP. Bên cạnh nền tảng lý thuyết, nhóm triển khai thuật toán Simplex Dictionary dùng số hữu tỷ chính xác, kỹ thuật khử chiến lược bị thống trị (IEDS), phân tích chuyên sâu Kuhn Simplified Poker, bộ bốn trò chơi cổ điển làm nổi bật tính thưa của tập hỗ trợ, và mở rộng sang trò chơi Bimatrix tìm Cân bằng Nash thông qua Bài toán Bù Tuyến tính (LCP) gắn với mô hình Security Game.
@@ -14,8 +11,8 @@ Quy hoạch Tuyến tính, Lý thuyết Trò chơi, Định lý Minimax, Phươn
 \section{Giới thiệu}
 \label{sec:intro}
 
-% TODO [TV1]:
-% 1. Bối cảnh lịch sử: John von Neumann (1928) và Định lý Điểm bất động Brouwer vs. tiếp cận LP Duality (Dantzig, Gale--Kuhn--Tucker, Vanderbei Ch. 11).
-% 2. Động lực thực tiễn & phạm vi nghiên cứu của báo cáo (tóm tắt đóng góp 5 phần).
-% 3. Khẳng định quy ước ký hiệu theo Vanderbei: A = [a_ij] là tiền Row (y) trả cho Column (x).
-Trò chơi ma trận hai người tổng bằng không là cầu nối kinh điển giữa toán học quyết định và quy hoạch tuyến tính~\cite{vanderbei2014,vonneumann1928}. Phần này cần được Thành viên 1 hoàn thiện theo dàn ý trên nhánh \texttt{tv1/theory-minimax-geometry}.
+Trò chơi ma trận hai người tổng bằng không mô tả những tình huống trong đó kết quả của một người chơi là khoản đối ứng của người còn lại. Mô hình này xuất hiện trong kinh tế học, ra quyết định và thiết kế chiến lược. Kết quả nền tảng của von Neumann bảo đảm rằng khi người chơi được phép ngẫu nhiên hóa, giá trị tối ưu theo hai hướng đối kháng trùng nhau~\cite{vonneumann1928}. Một cách tiếp cận hữu ích trong quy hoạch tuyến tính là biểu diễn hai phía của trò chơi thành một cặp bài toán đối ngẫu rồi áp dụng định lý đối ngẫu mạnh~\cite{vanderbei2014}.
+
+Báo cáo khảo sát mối liên hệ giữa quy hoạch tuyến tính và lý thuyết trò chơi qua năm phần. Trước hết, chúng tôi thiết lập mô hình trò chơi ma trận, hai LP đối ngẫu và các tính chất Minimax. Tiếp theo, báo cáo trình bày Simplex Dictionary chính xác và phép khử chiến lược bị thống trị; dùng Kuhn Poker để nghiên cứu chiến lược bluff và underbid; so sánh một số trò chơi cổ điển; cuối cùng mở rộng từ trò chơi tổng bằng không sang cân bằng Nash của trò chơi bimatrix qua LCP. Các cài đặt và thí nghiệm đi kèm giúp kiểm tra kết quả lý thuyết trên những ví dụ cụ thể.
+
+Trong toàn bài, chúng tôi dùng quy ước của Vanderbei: $A=[a_{ij}]\in\R^{m\times n}$ là ma trận khoản chi trả từ người chơi hàng (Row) sang người chơi cột (Column). Row chọn phân phối xác suất $y\in\simplex{m}$ và muốn giảm khoản phải trả; Column chọn $x\in\simplex{n}$ và muốn tăng khoản nhận. Vì vậy, khoản thanh toán kỳ vọng là $y^T A x$. Quy ước này được giữ nhất quán trong các LP, thuật toán, mã nguồn và diễn giải kết quả. Riêng phần trò chơi bimatrix nêu rõ lại quy ước chi phí cho từng người chơi.
