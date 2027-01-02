@@ -110,25 +110,11 @@ with tab_theory:
     with lp_column:
         with st.container(border=True):
             st.markdown("**Column player — LP gốc (11.3), bài toán tối đa hóa**")
-            st.latex(
-                r"\begin{aligned}"
-                r"\max_{x,v}\quad & v\\"
-                r"\text{s.t.}\quad & Ax\ge v e_m\\"
-                r"&e_n^T x=1\\"
-                r"&x\ge0,\quad v\in\mathbb{R}"
-                r"\end{aligned}"
-            )
+            st.latex(formulations["column_player_lp"])
     with lp_row:
         with st.container(border=True):
             st.markdown("**Row player — LP đối ngẫu (11.4), bài toán tối thiểu hóa**")
-            st.latex(
-                r"\begin{aligned}"
-                r"\min_{y,u}\quad & u\\"
-                r"\text{s.t.}\quad & A^T y\le u e_n\\"
-                r"&e_m^T y=1\\"
-                r"&y\ge0,\quad u\in\mathbb{R}"
-                r"\end{aligned}"
-            )
+            st.latex(formulations["row_player_lp"])
     with st.container(border=True):
         st.markdown("**Giá trị Minimax**")
         value_column, value_row = st.columns(2, gap="large")

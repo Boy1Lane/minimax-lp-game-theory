@@ -40,12 +40,20 @@ def build_lp_formulations(payoff_matrix: Any) -> dict[str, Any]:
     rows = r"\\".join(" & ".join(f"{v:g}" for v in row) for row in matrix)
     latex_matrix = rf"A = \begin{{bmatrix}}{rows}\end{{bmatrix}}"
     primal_latex = (
-        rf"\max_{{x,v}}\ v\quad\text{{s.t.}}\quad Ax\ge v e_m,\ "
-        rf"e_n^T x=1,\ x\ge0,\ v\in\mathbb{{R}}"
+        r"\begin{aligned}"
+        r"\max_{x,v}\quad & v\\"
+        r"\text{s.t.}\quad & Ax\ge v e_m\\"
+        r"&e_n^T x=1\\"
+        r"&x\ge0,\quad v\in\mathbb{R}"
+        r"\end{aligned}"
     )
     dual_latex = (
-        rf"\min_{{y,u}}\ u\quad\text{{s.t.}}\quad A^T y\le u e_n,\ "
-        rf"e_m^T y=1,\ y\ge0,\ u\in\mathbb{{R}}"
+        r"\begin{aligned}"
+        r"\min_{y,u}\quad & u\\"
+        r"\text{s.t.}\quad & A^T y\le u e_n\\"
+        r"&e_m^T y=1\\"
+        r"&y\ge0,\quad u\in\mathbb{R}"
+        r"\end{aligned}"
     )
     return {
         "shape": (m, n),
