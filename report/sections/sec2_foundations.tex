@@ -1,26 +1,185 @@
-% ==============================================================================
-% PHỤ TRÁCH: Thành viên 1 (nhánh tv1/theory-minimax-geometry)
-% PHẠM VI: Sections 1, 2, 3 (Lý thuyết) + Exercises 11.5, 11.6 + Hình học & Monte Carlo
-% ĐỊNH MỨC: ~2.5 trang
-% ==============================================================================
-
+% TV1: Nền tảng ma trận, LP đối ngẫu, Minimax, Ex. 11.5--11.6 và hình học.
 \section{Nền tảng Trò chơi Ma trận và Định lý Minimax}
 \label{sec:foundations}
 
-\subsection{Định nghĩa Trò chơi Ma trận và Chiến lược Hỗn hợp}
-% TODO [TV1]: Sec 1 (tr. 151-153): ma trận A, vector ngẫu nhiên y >= 0, e^T y = 1,
-% kỳ vọng y^T A x, Oẳn Tù Tì chuẩn và Altered Paper-Scissors-Rock.
+\subsection{Mô hình trò chơi ma trận}
 
-\subsection{Mô hình hóa Quy hoạch Tuyến tính Gốc và Đối ngẫu}
-% TODO [TV1]: Sec 2 (tr. 153-155): bài toán phòng thủ (11.1), Định lý cơ bản LP -> đỉnh thuần,
-% dạng khối LP gốc (11.3) cho Column player và LP đối ngẫu (11.4) cho Row player.
+Xét trò chơi hữu hạn giữa người chơi hàng (Row) và người chơi cột (Column). Row có $m$ chiến lược thuần, Column có $n$ chiến lược thuần. Ma trận $A=[a_{ij}]\in\R^{m\times n}$ ghi khoản tiền Row trả Column nếu hai bên lần lượt chọn hàng $i$ và cột $j$. Do đó Row muốn tối thiểu hóa còn Column muốn tối đa hóa cùng một đại lượng. Nếu hai bên dùng các phân phối xác suất $y\in\simplex{m}$ và $x\in\simplex{n}$, khoản thanh toán kỳ vọng là
+\begin{equation}
+  \mathbb{E}[a]=y^T A x
+  =\sum_{i=1}^{m}\sum_{j=1}^{n} y_i a_{ij}x_j.
+  \label{eq:expected_payoff}
+\end{equation}
+Ở đây $x,y\geq 0$, $e_n^T x=1$ và $e_m^T y=1$. Chiến lược thuần là trường hợp đặc biệt khi toàn bộ xác suất đặt lên đúng một hành động~\cite[pp.~151--153]{vanderbei2014}.
 
-\subsection{Định lý Minimax và Các Tính chất Cân bằng}
-% TODO [TV1]: Sec 3 (tr. 155): chứng minh Theorem 11.1 qua Đối ngẫu Mạnh,
-% giá trị trò chơi v* = u*, trò chơi công bằng (v* = 0), đối xứng (A = -A^T).
-% Bổ sung chứng minh Ex 11.5 (điểm yên ngựa thuần) và Ex 11.6 (max min = min max).
+Ví dụ Oẳn Tù Tì cân bằng có ma trận phản đối xứng
+\begin{equation}
+ A_{\mathrm{RPS}}=\begin{bmatrix}
+ 0&1&-1\\ -1&0&1\\ 1&-1&0
+ \end{bmatrix}.
+ \label{eq:rps_matrix}
+\end{equation}
+Với chiến lược thuần, đối thủ luôn có thể chọn hành động khắc chế. Khi cả hai trộn đều, $x=y=(1/3,1/3,1/3)$; mọi hành động thuần của một bên đều cho kỳ vọng bằng không trước chiến lược đều của bên kia, nên đây là cân bằng. Ma trận được viết theo chiều Row trả Column. Altered Paper--Scissors--Rock trong Vanderbei~\cite[pp.~152,~157]{vanderbei2014} thay đổi độ lớn các khoản chi trả:
+\begin{equation}
+ A_{\mathrm{alt}}=\begin{bmatrix}
+ 0&1&-2\\ -3&0&4\\ 5&-6&0
+ \end{bmatrix}.
+ \label{eq:altered_psr}
+\end{equation}
+Nghiệm tối ưu là $x^*=(40,36,26)^T/102$, $y^*=(62,27,13)^T/102$ và $v^*=-16/102$. Dấu âm nghĩa là khoản thanh toán ròng theo quy ước có lợi cho Row.
 
-\subsection{Trực quan hóa Hình học và Thực nghiệm Monte Carlo}
-% TODO [TV1]: Chèn hình từ figures/m1/ minh họa bao dưới v(x) = min_i (Ax)_i trên \Delta_1, \Delta_2
-% và hội tụ Monte Carlo về v* = -16/102 cho Altered PSR.
-Nội dung chi tiết mục này do Thành viên 1 biên soạn trên nhánh \texttt{tv1/theory-minimax-geometry}.
+\noindent\textbf{Bài toán phòng thủ tốt nhất (11.1).}\par
+Giữ cố định chiến lược $x$ của Column. Khi Row chọn phân phối $y$, khoản Column nhận là $y^TAx=\sum_{i=1}^m y_i(Ax)_i$, tức một tổ hợp lồi của các thành phần của $Ax$. Giá trị nhỏ nhất trên đơn hình $\simplex{m}$ đạt tại một đỉnh $e_i$, tương ứng với một chiến lược hàng thuần. Vì vậy
+\begin{equation}
+ \min_{y\in\simplex{m}} y^TAx = \min_{1\leq i\leq m}(Ax)_i.
+ \label{eq:best_defense_inner}
+\end{equation}
+Column chọn $x$ để tối đa hóa mức bảo đảm thấp nhất này, nên bài toán phòng thủ tốt nhất là~\cite[Eq.~(11.1)]{vanderbei2014}
+\begin{equation}
+ \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
+ =\max_{x\in\simplex{n}}\min_{1\leq i\leq m}(Ax)_i.
+ \label{eq:best_defense}
+\end{equation}
+
+\subsection{Lập hai bài toán LP đối ngẫu}
+
+Đặt $v$ là mức bảo đảm cần tối đa hóa. Theo \eqref{eq:best_defense}, Column giải
+\begin{align}
+ \max_{x,v}\quad &v,\label{eq:primal_obj}\\
+ \text{s.t.}\quad &Ax\geq v e_m,\quad e_n^T x=1,\quad x\geq0.
+ \label{eq:primal_lp}
+\end{align}
+Biến $v$ tự do về dấu vì tất cả khoản chi trả có thể âm hoặc dương.
+
+Tương tự, với chiến lược $y$ cố định của Row, Column chọn cột cho khoản nhận lớn nhất. Mức Row phải phòng thủ là $\max_j(A^T y)_j$. Vì vậy Row giải bài toán đối ngẫu
+\begin{align}
+ \min_{y,u}\quad &u,\label{eq:dual_obj}\\
+ \text{s.t.}\quad &A^T y\leq u e_n,\quad e_m^T y=1,\quad y\geq0.
+ \label{eq:dual_lp}
+\end{align}
+Biến $u$ cũng tự do về dấu.
+Trong \eqref{eq:primal_lp}, các ràng buộc $Ax\geq ve_m$ đảm bảo Column nhận ít nhất $v$ với mọi hàng thuần của Row. Trong \eqref{eq:dual_lp}, các ràng buộc $A^Ty\leq ue_n$ bảo đảm Row phải trả không quá $u$ với mọi cột thuần của Column. Hai bài toán là cặp LP đối ngẫu; tính khả thi và đối ngẫu mạnh cho ta cùng một giá trị tối ưu hữu hạn~\cite[pp.~153--155]{vanderbei2014}.
+
+\subsection{Định lý Minimax và hệ quả cơ bản}
+
+\begin{theorem}[Minimax hữu hạn]\label{thm:minimax}
+Với mọi ma trận thực $A$ kích thước hữu hạn, tồn tại chiến lược hỗn hợp tối ưu $x^*$ và $y^*$ sao cho
+\begin{equation}
+ \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
+ =\min_{y\in\simplex{m}}\max_{x\in\simplex{n}}y^TAx
+ =v^*.
+ \label{eq:minimax}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Vì $y$ thuộc đơn hình, với $x$ cố định ta có $\min_y y^TAx=\min_i(Ax)_i$. Tương tự, với $y$ cố định, $\max_x y^TAx=\max_j(A^Ty)_j$. Do đó vế trái của \eqref{eq:minimax} chính là giá trị tối ưu của LP \eqref{eq:primal_lp}, còn vế phải là giá trị tối ưu của LP \eqref{eq:dual_lp}. Định lý đối ngẫu mạnh cho hai giá trị bằng nhau. Tính đóng và bị chặn của các đơn hình chiến lược bảo đảm nghiệm tối ưu đạt được~\cite{vanderbei2014}.
+\end{proof}
+\noindent\textbf{Đối chiếu với hướng điểm bất động.}\par
+Cách tiếp cận theo định lý điểm bất động Brouwer là lập luận tồn tại thuần túy bằng tôpô: người ta xây dựng một ánh xạ liên tục trên tích các đơn hình chiến lược $\simplex{m}\times\simplex{n}$ (một tập lồi và compact), sao cho điểm bất động của ánh xạ tương ứng với cặp chiến lược tối ưu. Tuy nhiên, định lý Brouwer không có tính xây dựng---nó khẳng định nghiệm tồn tại nhưng không cung cấp thuật toán để tìm ra nghiệm.
+
+Ngược lại, cách tiếp cận quy hoạch tuyến tính (LP) biểu diễn mức bảo đảm của hai người chơi thành một cặp bài toán gốc--đối ngẫu. Tính đối ngẫu mạnh không chỉ khẳng định hai giá trị tối ưu bằng nhau ($v^*=u^*$) mà còn gắn trực tiếp kết luận Minimax với cấu trúc tối ưu hóa có tính toán: nghiệm của cặp LP (ví dụ tìm qua phương pháp đơn hình) cung cấp đồng thời cả giá trị trò chơi lẫn cặp chiến lược tối ưu $(x^*,y^*)$~\cite{vanderbei2014}. Đổi lại, cách tiếp cận LP khai thác đặc thù đối kháng hoàn toàn của trò chơi tổng bằng không, trong khi phương pháp điểm bất động dễ tổng quát hóa sang các lớp trò chơi tổng quát hơn (như cân bằng Nash).
+
+Cuối cùng, cần phân biệt so sánh phương pháp này với lịch sử toán học: dù Vanderbei liên hệ chứng minh ban đầu với định lý Brouwer, Kjeldsen lưu ý rằng bài báo năm 1928 của von Neumann không trình bày lập luận bằng ngôn ngữ điểm bất động; do đó, không nên gán cách diễn giải ấy trực tiếp cho bài báo gốc~\cite{vonneumann1928,kjeldsen2001}.
+\medskip
+
+\noindent\textbf{Hệ quả (Trò chơi phản đối xứng).}\par
+Một hệ quả trực tiếp của Định lý Minimax là mọi trò chơi có ma trận phản đối xứng ($A=-A^T$) đều công bằng, tức $v^*=0$. Thật vậy, khi đó $A$ là ma trận vuông và với mọi vectơ xác suất $p$, ta có $p^TAp = (p^TAp)^T = p^TA^Tp = -p^TAp$, suy ra $p^TAp = 0$.
+\begin{itemize}
+ \item Nếu Column chọn chiến lược $p$, mức nhỏ nhất theo hàng không vượt quá trung bình theo chính $p$: $\min_i (Ap)_i \leq p^TAp = 0$. Lấy cực đại theo $p$ cho thấy giá trị maximin không quá $0$.
+ \item Tương tự, nếu Row chọn chiến lược $p$, mức lớn nhất theo cột không nhỏ hơn trung bình theo $p$: $\max_j (A^Tp)_j \geq p^TAp = 0$. Lấy cực tiểu theo $p$ cho thấy giá trị minimax không dưới $0$.
+\end{itemize}
+Định lý Minimax buộc hai giá trị này bằng nhau, do đó $v^*=0$. Oẳn Tù Tì chuẩn là một ví dụ điển hình. Tuy nhiên, chiều ngược lại không đúng: trò chơi Matching Pennies có giá trị $v^*=0$ nhưng ma trận phần thưởng không phản đối xứng.
+\subsection{Điểm yên ngựa thuần và bài tập 11.5--11.6}
+
+\noindent\textbf{Bài tập 11.5.}\par
+Tìm điều kiện cần và đủ để chiến lược thuần thứ $r$ của người chơi hàng (Row) và chiến lược thuần thứ $s$ của người chơi cột (Column) đồng thời tối ưu~\cite[Exercise~11.5]{vanderbei2014}.
+
+\begin{proof}[Lời giải]
+Biểu diễn chiến lược thuần thứ $r$ của Row bằng vectơ $y^* = e_r \in \simplex{m}$ và chiến lược thuần thứ $s$ của Column bằng vectơ $x^* = e_s \in \simplex{n}$. Theo Định lý Minimax và tính đối ngẫu mạnh của cặp bài toán quy hoạch tuyến tính \eqref{eq:primal_lp}--\eqref{eq:dual_lp}, cặp $(e_s, e_r)$ đồng thời tối ưu khi và chỉ khi
+\begin{equation}
+ a_{rs} = \max_{1\leq j\leq n} a_{rj}
+ \quad\text{và}\quad
+ a_{rs} = \min_{1\leq i\leq m} a_{is}.
+ \label{eq:pure_saddle}
+\end{equation}
+Khi điều kiện \eqref{eq:pure_saddle} xảy ra, ta gọi $(r,s)$ là một \emph{điểm yên ngựa thuần} của ma trận $A$, và giá trị của trò chơi đúng bằng $a_{rs}$.
+
+\textbf{Chứng minh tính cần ($\Rightarrow$):} Giả sử $(e_s, e_r)$ đồng thời tối ưu với giá trị trò chơi chung là $v^* = u^*$. Từ ràng buộc khả thi của hai bài toán LP:
+\begin{itemize}
+ \item Với bài toán gốc \eqref{eq:primal_lp}: $v^* \leq (Ae_s)_i = a_{is}$ với mọi $i = 1,\dots,m$.
+ \item Với bài toán đối ngẫu \eqref{eq:dual_lp}: $u^* \geq (A^T e_r)_j = a_{rj}$ với mọi $j = 1,\dots,n$.
+\end{itemize}
+Đặc biệt, khi chọn $i = r$ và $j = s$, ta thu được
+\[
+ a_{rs} \leq u^* = v^* \leq a_{rs} \implies v^* = u^* = a_{rs}.
+\]
+Thay ngược lại $v^* = u^* = a_{rs}$ vào hai hệ bất đẳng thức trên, ta có $a_{rj} \leq a_{rs} \leq a_{is}$ với mọi $i, j$. Điều này kéo theo \eqref{eq:pure_saddle}.
+
+\textbf{Chứng minh tính đủ ($\Leftarrow$):} Ngược lại, giả sử \eqref{eq:pure_saddle} được thỏa mãn, tức là $a_{rj} \leq a_{rs} \leq a_{is}$ với mọi $i, j$. Chọn $v = u = a_{rs}$, ta có:
+\begin{itemize}
+ \item $(Ae_s)_i = a_{is} \geq a_{rs} = v$ với mọi $i$, nên $(e_s, a_{rs})$ khả thi cho bài toán gốc \eqref{eq:primal_lp}.
+ \item $(A^T e_r)_j = a_{rj} \leq a_{rs} = u$ với mọi $j$, nên $(e_r, a_{rs})$ khả thi cho bài toán đối ngẫu \eqref{eq:dual_lp}.
+\end{itemize}
+Vì hai nghiệm khả thi của cặp bài toán gốc--đối ngẫu cho cùng giá trị hàm mục tiêu $v = u = a_{rs}$, theo định lý đối ngẫu mạnh, $(e_s, e_r)$ đồng thời là nghiệm tối ưu và giá trị của trò chơi bằng $a_{rs}$.
+\end{proof}
+
+\noindent\textbf{Bài tập 11.6.}\par
+Sử dụng Định lý Minimax để chứng minh rằng~\cite[Exercise~11.6]{vanderbei2014}
+\begin{equation}
+ \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
+ =\min_{y\in\simplex{m}}\max_{x\in\simplex{n}}y^TAx.
+ \label{eq:exercise_11_6}
+\end{equation}
+
+\begin{proof}[Lời giải]
+Trước hết, ta chứng minh chiều bất đẳng thức $\max_x \min_y y^TAx \leq \min_y \max_x y^TAx$. Với mọi $x'\in\simplex{n}$ và $y'\in\simplex{m}$, ta luôn có
+\[
+ \min_{y\in\simplex{m}} y^T A x' \leq y'^T A x' \leq \max_{x\in\simplex{n}} y'^T A x.
+\]
+Vì vế trái không phụ thuộc $y'$ và vế phải không phụ thuộc $x'$, ta lần lượt lấy cực đại theo $x'\in\simplex{n}$ ở vế trái và cực tiểu theo $y'\in\simplex{m}$ ở vế phải để thu được
+\begin{equation}
+ \max_{x\in\simplex{n}}\min_{y\in\simplex{m}} y^T A x
+ \leq \min_{y\in\simplex{m}}\max_{x\in\simplex{n}} y^T A x.
+ \label{eq:weak_minimax}
+\end{equation}
+Đặt $L$ và $U$ lần lượt là vế trái và vế phải của \eqref{eq:weak_minimax}; ta đã có $L\leq U$.
+
+Tiếp theo, ta chứng minh chiều ngược lại bằng Định lý Minimax. Theo Định lý Minimax, tồn tại các vectơ xác suất $x^*\in\simplex{n}$ và $y^*\in\simplex{m}$ sao cho
+\[
+ \max_{x\in\simplex{n}} y^{*T} A x = \min_{y\in\simplex{m}} y^T A x^*.
+\]
+Vì $U$ là giá trị nhỏ nhất theo $y$, còn $L$ là giá trị lớn nhất theo $x$, ta được
+\[
+\begin{aligned}
+ U &\leq \max_{x\in\simplex{n}} y^{*T} A x,\\
+   &= \min_{y\in\simplex{m}} y^T A x^* \leq L.
+\end{aligned}
+\]
+Suy ra $U\leq L$. Kết hợp với $L\leq U$, ta có $L=U$, tức đẳng thức \eqref{eq:exercise_11_6}.
+\end{proof}
+
+\subsection{Minh họa hình học và kiểm chứng Monte Carlo}
+
+Với $n=2$, đặt $x=(p,1-p)$, $0\leq p\leq1$. Mỗi hàng của $Ax$ là một hàm affine theo $p$; bao dưới $\min_i(Ax)_i$ là mức Column có thể bảo đảm. Column chọn $p$ làm cực đại bao dưới này. Đây là simplex một chiều $\Delta_1$. Với $n=3$, chiến lược $x$ nằm trên tam giác đơn hình hai chiều $\Delta_2$; mã nguồn lấy mẫu tam giác và vẽ mặt $\min_i(Ax)_i$. Hình~\ref{fig:m1_delta1} và Hình~\ref{fig:m1_delta2} minh họa hai trường hợp.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\columnwidth]{m1/fig_m1_delta1.pdf}
+ \caption{Bao dưới của khoản Column bảo đảm trên simplex một chiều $\Delta_1$ cho một trò chơi ba hàng, hai cột.}
+ \label{fig:m1_delta1}
+\end{figure}
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\columnwidth]{m1/fig_m1_delta2.pdf}
+ \caption{Mặt bảo đảm $\min_i(Ax)_i$ trên simplex hai chiều $\Delta_2$ của Altered Paper--Scissors--Rock.}
+ \label{fig:m1_delta2}
+\end{figure}
+
+Trong thí nghiệm Monte Carlo, mỗi ván lấy độc lập một hành động theo $y^*$ và một hành động theo $x^*$; khoản chi trả là phần tử tương ứng của $A$. Luật số lớn dự đoán trung bình mẫu hội tụ về $y^{*T}Ax^*=v^*=-16/102$. Hình~\ref{fig:m1_mc} đối chiếu trung bình tích lũy với giá trị lý thuyết. Theo cùng quy ước tiền tệ, lợi ích kỳ vọng ròng của Row là $-v^*=16/102$ mỗi ván, còn của Column là $v^*=-16/102$. Vì vậy mức phí hòa vốn hợp lý cho Row không vượt $16/102$ đơn vị mỗi ván; Column không có mức phí dương có lợi trong cấu hình này.
+
+\begin{figure}[!t]
+ \centering
+ \includegraphics[width=\columnwidth]{m1/fig_m1_monte_carlo.pdf}
+ \caption{Trung bình khoản Row trả Column hội tụ về $v^*=-16/102$ khi hai bên dùng chiến lược tối ưu.}
+ \label{fig:m1_mc}
+\end{figure}
