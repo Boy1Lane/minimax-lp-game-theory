@@ -28,9 +28,22 @@ Với chiến lược thuần, đối thủ luôn có thể chọn hành động
 \end{equation}
 Nghiệm tối ưu là $x^*=(40,36,26)^T/102$, $y^*=(62,27,13)^T/102$ và $v^*=-16/102$. Dấu âm nghĩa là khoản thanh toán ròng theo quy ước có lợi cho Row.
 
+\noindent\textbf{Bài toán phòng thủ tốt nhất (11.1).}\par
+Giữ cố định chiến lược $x$ của Column. Khi Row chọn phân phối $y$, khoản Column nhận là $y^TAx=\sum_{i=1}^m y_i(Ax)_i$, tức một tổ hợp lồi của các thành phần của $Ax$. Giá trị nhỏ nhất trên đơn hình $\simplex{m}$ đạt tại một đỉnh $e_i$, tương ứng với một chiến lược hàng thuần. Vì vậy
+\begin{equation}
+ \min_{y\in\simplex{m}} y^TAx = \min_{1\leq i\leq m}(Ax)_i.
+ \label{eq:best_defense_inner}
+\end{equation}
+Column chọn $x$ để tối đa hóa mức bảo đảm thấp nhất này, nên bài toán phòng thủ tốt nhất là~\cite[Eq.~(11.1)]{vanderbei2014}
+\begin{equation}
+ \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
+ =\max_{x\in\simplex{n}}\min_{1\leq i\leq m}(Ax)_i.
+ \label{eq:best_defense}
+\end{equation}
+
 \subsection{Lập hai bài toán LP đối ngẫu}
 
-Giữ cố định chiến lược $x$ của Column. Nếu Row chọn thuần hàng $i$, khoản Column nhận là thành phần thứ $i$ của $Ax$. Row sẽ chọn hàng làm khoản này nhỏ nhất, nên mức bảo đảm của Column là $\min_i(Ax)_i$. Column chọn phân phối tốt nhất bằng cách giải
+Đặt $v$ là mức bảo đảm cần tối đa hóa. Theo \eqref{eq:best_defense}, Column giải
 \begin{align}
  \max_{x,v}\quad &v,\label{eq:primal_obj}\\
  \text{s.t.}\quad &Ax\geq v e_m,\quad e_n^T x=1,\quad x\geq0.
@@ -61,12 +74,24 @@ Với mọi ma trận thực $A$ kích thước hữu hạn, tồn tại chiến
 \begin{proof}
 Vì $y$ thuộc đơn hình, với $x$ cố định ta có $\min_y y^TAx=\min_i(Ax)_i$. Tương tự, với $y$ cố định, $\max_x y^TAx=\max_j(A^Ty)_j$. Do đó vế trái của \eqref{eq:minimax} chính là giá trị tối ưu của LP \eqref{eq:primal_lp}, còn vế phải là giá trị tối ưu của LP \eqref{eq:dual_lp}. Định lý đối ngẫu mạnh cho hai giá trị bằng nhau. Tính đóng và bị chặn của các đơn hình chiến lược bảo đảm nghiệm tối ưu đạt được~\cite{vanderbei2014}.
 \end{proof}
+\noindent\textbf{Đối chiếu với hướng điểm bất động.}\par
+Cách tiếp cận theo định lý điểm bất động Brouwer là lập luận tồn tại thuần túy bằng tôpô: người ta xây dựng một ánh xạ liên tục trên tích các đơn hình chiến lược $\simplex{m}\times\simplex{n}$ (một tập lồi và compact), sao cho điểm bất động của ánh xạ tương ứng với cặp chiến lược tối ưu. Tuy nhiên, định lý Brouwer không có tính xây dựng---nó khẳng định nghiệm tồn tại nhưng không cung cấp thuật toán để tìm ra nghiệm.
 
-Một hệ quả là trò chơi có ma trận phản đối xứng ($A=-A^T$) công bằng, tức $v^*=0$. Khi đó $A$ vuông và với mọi phân phối $p$, ta có $p^TAp=0$. Nếu Column dùng $p$, mức nhỏ nhất theo hàng không vượt trung bình theo chính $p$, nên giá trị maximin không quá 0. Nếu Row dùng $p$, mức lớn nhất theo cột không nhỏ hơn trung bình theo $p$, nên giá trị minimax không dưới 0. Định lý Minimax buộc hai mức bằng nhau, do đó $v^*=0$. Oẳn Tù Tì chuẩn là một ví dụ. Chiều ngược lại không đúng: Matching Pennies có giá trị 0 nhưng ma trận không phản đối xứng.
+Ngược lại, cách tiếp cận quy hoạch tuyến tính (LP) biểu diễn mức bảo đảm của hai người chơi thành một cặp bài toán gốc--đối ngẫu. Tính đối ngẫu mạnh không chỉ khẳng định hai giá trị tối ưu bằng nhau ($v^*=u^*$) mà còn gắn trực tiếp kết luận Minimax với cấu trúc tối ưu hóa có tính toán: nghiệm của cặp LP (ví dụ tìm qua phương pháp đơn hình) cung cấp đồng thời cả giá trị trò chơi lẫn cặp chiến lược tối ưu $(x^*,y^*)$~\cite{vanderbei2014}. Đổi lại, cách tiếp cận LP khai thác đặc thù đối kháng hoàn toàn của trò chơi tổng bằng không, trong khi phương pháp điểm bất động dễ tổng quát hóa sang các lớp trò chơi tổng quát hơn (như cân bằng Nash).
 
+Cuối cùng, cần phân biệt so sánh phương pháp này với lịch sử toán học: dù Vanderbei liên hệ chứng minh ban đầu với định lý Brouwer, Kjeldsen lưu ý rằng bài báo năm 1928 của von Neumann không trình bày lập luận bằng ngôn ngữ điểm bất động; do đó, không nên gán cách diễn giải ấy trực tiếp cho bài báo gốc~\cite{vonneumann1928,kjeldsen2001}.
+\medskip
+
+\noindent\textbf{Hệ quả (Trò chơi phản đối xứng).}\par
+Một hệ quả trực tiếp của Định lý Minimax là mọi trò chơi có ma trận phản đối xứng ($A=-A^T$) đều công bằng, tức $v^*=0$. Thật vậy, khi đó $A$ là ma trận vuông và với mọi vectơ xác suất $p$, ta có $p^TAp = (p^TAp)^T = p^TA^Tp = -p^TAp$, suy ra $p^TAp = 0$.
+\begin{itemize}
+ \item Nếu Column chọn chiến lược $p$, mức nhỏ nhất theo hàng không vượt quá trung bình theo chính $p$: $\min_i (Ap)_i \leq p^TAp = 0$. Lấy cực đại theo $p$ cho thấy giá trị maximin không quá $0$.
+ \item Tương tự, nếu Row chọn chiến lược $p$, mức lớn nhất theo cột không nhỏ hơn trung bình theo $p$: $\max_j (A^Tp)_j \geq p^TAp = 0$. Lấy cực tiểu theo $p$ cho thấy giá trị minimax không dưới $0$.
+\end{itemize}
+Định lý Minimax buộc hai giá trị này bằng nhau, do đó $v^*=0$. Oẳn Tù Tì chuẩn là một ví dụ điển hình. Tuy nhiên, chiều ngược lại không đúng: trò chơi Matching Pennies có giá trị $v^*=0$ nhưng ma trận phần thưởng không phản đối xứng.
 \subsection{Điểm yên ngựa thuần và bài tập 11.5--11.6}
 
-\paragraph{Bài tập 11.5.}
+\noindent\textbf{Bài tập 11.5.}\par
 Tìm điều kiện cần và đủ để chiến lược thuần thứ $r$ của người chơi hàng (Row) và chiến lược thuần thứ $s$ của người chơi cột (Column) đồng thời tối ưu~\cite[Exercise~11.5]{vanderbei2014}.
 
 \begin{proof}[Lời giải]
@@ -98,7 +123,7 @@ Thay ngược lại $v^* = u^* = a_{rs}$ vào hai hệ bất đẳng thức trê
 Vì hai nghiệm khả thi của cặp bài toán gốc--đối ngẫu cho cùng giá trị hàm mục tiêu $v = u = a_{rs}$, theo định lý đối ngẫu mạnh, $(e_s, e_r)$ đồng thời là nghiệm tối ưu và giá trị của trò chơi bằng $a_{rs}$.
 \end{proof}
 
-\paragraph{Bài tập 11.6.}
+\noindent\textbf{Bài tập 11.6.}\par
 Sử dụng Định lý Minimax để chứng minh rằng~\cite[Exercise~11.6]{vanderbei2014}
 \begin{equation}
  \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
