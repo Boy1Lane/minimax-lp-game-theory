@@ -156,7 +156,7 @@ with tab_geometry:
             if A.shape[1] == 3:
                 st.plotly_chart(
                     interactive_simplex_surface(A, resolution=55),
-                    use_container_width=False,
+                    width="content",
                     config={"displayModeBar": False, "scrollZoom": True},
                 )
                 st.caption("Kéo chuột để xoay hình quanh các góc; cuộn để phóng to hoặc thu nhỏ.")
@@ -164,7 +164,7 @@ with tab_geometry:
                 st.pyplot(
                     plot_simplex_envelope(A, resolution=55),
                     clear_figure=True,
-                    use_container_width=False,
+                    width="content",
                 )
                 st.caption(
                     "Đường bao biểu diễn mức nhận tối thiểu của Column, "

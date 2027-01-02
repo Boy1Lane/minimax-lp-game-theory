@@ -29,7 +29,7 @@ with st.sidebar:
     bet = st.number_input("Bet (điểm)", min_value=0.1, max_value=100.0, value=1.0, step=0.5)
     human = st.radio("Vai trò của bạn", ["A", "B"], format_func=lambda x: "A — đi trước" if x == "A" else "B — đi sau")
     xray = st.toggle("X-Ray: xem bài và chiến lược bot", value=False)
-    reset = st.button("Đặt lại thống kê", use_container_width=True)
+    reset = st.button("Đặt lại thống kê", width="stretch")
 
 @st.cache_data(show_spinner=False)
 def get_comparison(a, b):
@@ -96,8 +96,8 @@ with tab_arena:
         st.info("Đến lượt bạn.")
         pass_label, bet_label = ("Bỏ bài", "Theo tố") if round_.history and round_.history[-1] == "bet" else ("Check", "Tố")
         a, b = st.columns(2)
-        a.button(pass_label, use_container_width=True, on_click=act, args=("pass",))
-        b.button(bet_label, use_container_width=True, type="primary", on_click=act, args=("bet",))
+        a.button(pass_label, width="stretch", on_click=act, args=("pass",))
+        b.button(bet_label, width="stretch", type="primary", on_click=act, args=("bet",))
     if round_ is not None:
         labels = []
         for i, action in enumerate(round_.history):
@@ -115,7 +115,7 @@ with tab_arena:
         st.warning(f"X-Ray tiết lộ thông tin riêng. Bot bluff với lá 1: {prob:.1%}. Ván bật X-Ray không phải kiểm chứng chơi công bằng.")
         if round_ is not None:
             st.write(f"Kế hoạch thuần đã lấy mẫu: {round_.bot_plan}")
-        st.dataframe(pd.DataFrame(behavior, index=[1, 2, 3]).rename_axis("Lá bài").style.format("{:.1%}", na_rep="—"), use_container_width=True)
+        st.dataframe(pd.DataFrame(behavior, index=[1, 2, 3]).rename_axis("Lá bài").style.format("{:.1%}", na_rep="—"), width="stretch")
     if len(profits):
         n = np.arange(len(profits) + 1)
         fig = go.Figure([
@@ -123,7 +123,7 @@ with tab_arena:
             go.Scatter(x=n, y=n*human_value, name="Mốc nếu cả hai chơi minimax", line=dict(dash="dash")),
         ])
         fig.update_layout(xaxis_title="Số ván", yaxis_title="Điểm tích lũy", height=340, margin=dict(l=0,r=0,t=16,b=0))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption(f"Mốc lý thuyết là kỳ vọng khi cả hai tối ưu, không bảo đảm lợi nhuận mỗi ván. Có {sum(rec['xray'] for rec in records)} ván X-Ray.")
 
 with tab_matrix:
@@ -137,15 +137,15 @@ with tab_matrix:
     else:
         st.error("Không đạt kiểm chứng minimax khi mở rộng nghiệm.")
     rows, cols = pure_strategies()
-    st.dataframe(pd.DataFrame(comparison["reduced_matrix"], index=list(map(str,rows)), columns=list(map(str,cols))).style.format("{:+.4f}"), use_container_width=True)
+    st.dataframe(pd.DataFrame(comparison["reduced_matrix"], index=list(map(str,rows)), columns=list(map(str,cols))).style.format("{:+.4f}"), width="stretch")
     with st.expander("Ma trận 27 × 64"):
         rows0, cols0 = pure_strategies(0)
-        st.dataframe(pd.DataFrame(comparison["full_matrix"], index=list(map(str,rows0)), columns=list(map(str,cols0))), use_container_width=True)
+        st.dataframe(pd.DataFrame(comparison["full_matrix"], index=list(map(str,rows0)), columns=list(map(str,cols0))), width="stretch")
     a, b = st.columns(2)
     for panel, title, plans, weights in [(a,"A — minimizer",rows,solution.y_star),(b,"B — maximizer",cols,solution.x_star)]:
         with panel:
             st.write(f"**{title}**")
-            st.dataframe(pd.DataFrame({"Chiến lược": list(map(str,plans)), "Xác suất": list(map(fmt_fraction,weights))}), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame({"Chiến lược": list(map(str,plans)), "Xác suất": list(map(fmt_fraction,weights))}), hide_index=True, width="stretch")
             st.bar_chart(pd.Series(weights, index=list(map(str,plans))))
     st.markdown("**Bluffing:** tố khi cầm lá 1. **Underbidding:** A check khi cầm lá 3, chờ đối thủ tố. LP có thể chọn các nghiệm khác nhau dù cùng giá trị.")
     if np.isclose(ante, bet, rtol=0, atol=1e-12):
@@ -165,7 +165,7 @@ with tab_sensitivity:
     fig.add_vline(x=1, line_dash="dot")
     fig.add_vline(x=2, line_dash="dot")
     fig.update_layout(height=300, xaxis_title="r = bet/ante", yaxis_title="v*/ante", margin=dict(l=0,r=0,t=12,b=0))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     fig = go.Figure()
     for side, label, color, boundary in [("col","B: tố lá 1 sau check","#cb6a24",2.), ("row","A: tố lá 1","#2467b2",1.)]:
         for condition, show in [(frame.ratio < boundary, True),(frame.ratio > boundary, False)]:
@@ -173,6 +173,6 @@ with tab_sensitivity:
         row = frame[frame.ratio == boundary].iloc[0]
         fig.add_trace(go.Scatter(x=[boundary,boundary],y=[row[f"{side}_bluff_min"],row[f"{side}_bluff_max"]],showlegend=False,mode="lines+markers",line=dict(color=color,width=5)))
     fig.update_layout(height=330, xaxis_title="r = bet/ante", yaxis_title="Xác suất bluff", yaxis_tickformat=".0%", margin=dict(l=0,r=0,t=12,b=0))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Đoạn thẳng đứng là khoảng xác suất của toàn bộ nghiệm LP tối ưu (không phải sai số). Hai đường trùng nhau khi r < 1.")
     st.download_button("Tải dữ liệu độ nhạy CSV", frame.to_csv(index=False), "kuhn_poker_sensitivity.csv", "text/csv")

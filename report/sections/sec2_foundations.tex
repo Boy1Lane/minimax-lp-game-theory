@@ -28,13 +28,13 @@ Với chiến lược thuần, đối thủ luôn có thể chọn hành động
 \end{equation}
 Nghiệm tối ưu là $x^*=(40,36,26)^T/102$, $y^*=(62,27,13)^T/102$ và $v^*=-16/102$. Dấu âm nghĩa là khoản thanh toán ròng theo quy ước có lợi cho Row.
 
-\noindent\textbf{Bài toán phòng thủ tốt nhất (11.1).}\par
+\noindent\textbf{Bài toán phòng thủ tốt nhất (11.1)--(11.2).}\par
 Giữ cố định chiến lược $x$ của Column. Khi Row chọn phân phối $y$, khoản Column nhận là $y^TAx=\sum_{i=1}^m y_i(Ax)_i$, tức một tổ hợp lồi của các thành phần của $Ax$. Giá trị nhỏ nhất trên đơn hình $\simplex{m}$ đạt tại một đỉnh $e_i$, tương ứng với một chiến lược hàng thuần. Vì vậy
 \begin{equation}
  \min_{y\in\simplex{m}} y^TAx = \min_{1\leq i\leq m}(Ax)_i.
  \label{eq:best_defense_inner}
 \end{equation}
-Column chọn $x$ để tối đa hóa mức bảo đảm thấp nhất này, nên bài toán phòng thủ tốt nhất là~\cite[Eq.~(11.1)]{vanderbei2014}
+Column chọn $x$ để tối đa hóa mức bảo đảm thấp nhất này, nên bài toán max--min là~\cite[Eq.~(11.2)]{vanderbei2014}
 \begin{equation}
  \max_{x\in\simplex{n}}\min_{y\in\simplex{m}}y^TAx
  =\max_{x\in\simplex{n}}\min_{1\leq i\leq m}(Ax)_i.

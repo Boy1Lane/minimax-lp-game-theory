@@ -66,7 +66,7 @@ def build_lp_formulations(payoff_matrix: Any) -> dict[str, Any]:
 
 
 def find_pure_saddle_points(payoff_matrix: Any, tol: float = 1e-9) -> list[dict[str, float | int]]:
-    """Find pure equilibria: row minimum in a column and column maximum in a row."""
+    """Find pure saddle points: entries that are simultaneously the maximum in their row and the minimum in their column."""
     matrix = _payoff_matrix(payoff_matrix)
     tol = _tolerance(tol)
     row_maxima = np.max(matrix, axis=1)

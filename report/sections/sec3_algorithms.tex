@@ -15,7 +15,10 @@ Mục~\ref{sec:foundations} đã chỉ ra rằng việc tìm cân bằng $(\optc
 
 Theo quy ước của Vanderbei~\cite{vanderbei2014}, $a_{ij}$ là khoản chi trả từ Người chơi Hàng ($\rowstrat \in \simplex{m}$, Minimizer) sang Người chơi Cột ($\colstrat \in \simplex{n}$, Maximizer). LP gốc của Người chơi Cột là:
 \begin{equation}
-\max \; v \quad \text{s.t.} \quad -\sum_{j=1}^{n} a_{ij} x_j + v \le 0 \; (i = 1..m), \;\; \sum_{j=1}^{n} x_j = 1, \;\; \colstrat \ge 0, \;\; v \in \R.
+\begin{aligned}
+\max_{\colstrat, v} \;\; v \quad \text{s.t.} \quad &-\sum_{j=1}^{n} a_{ij} x_j + v \le 0 \quad (i = 1, \dots, m), \\
+&\sum_{j=1}^{n} x_j = 1, \quad \colstrat \ge 0, \quad v \in \R.
+\end{aligned}
 \label{eq:m2_primal_game_lp}
 \end{equation}
 Khi $n = 1$, nghiệm duy nhất là $\optcol = [1]$, $\gameval = \min_i a_{i1}$ và $\optrow = e_{i^*}$. Với $n \ge 2$, ta khử hai yếu tố phi chuẩn của~\eqref{eq:m2_primal_game_lp} qua hai bước:
@@ -37,7 +40,8 @@ Nếu chọn biến ra $x_{n+k}$ với $k \in \arg\min_{1 \le i \le m} a_{in}$, 
 \begin{equation}
 \begin{aligned}
 \xi &= a_{kn} + \sum_{j=1}^{n-1} (a_{kj} - a_{kn}) x_j - x_{n+k}, \\
-x_{n+i} &= (a_{in} - a_{kn}) + \sum_{j=1}^{n-1} \bigl[(a_{ij} - a_{in}) - (a_{kj} - a_{kn})\bigr] x_j + x_{n+k}, \\
+x_{n+i} &= (a_{in} - a_{kn}) + x_{n+k} \\
+        &\quad + \sum_{j=1}^{n-1} \bigl[(a_{ij} - a_{in}) - (a_{kj} - a_{kn})\bigr] x_j, \\
 x_n &= 1 - \sum_{j=1}^{n-1} x_j \qquad (\forall i \in \{1, \dots, m\} \setminus \{k\}),
 \end{aligned}
 \label{eq:m2_start_dict}
@@ -60,39 +64,39 @@ Từ~\eqref{eq:m2_dict_with_v}, mọi biểu diễn của $\xi = v$ theo cơ s�
 
 \begin{example}[Chuỗi từ điển Altered Paper--Scissors--Rock]
 Xét ma trận $\payoffmat = \bigl[\begin{smallmatrix} 0 & 1 & -2 \\ -3 & 0 & 4 \\ 5 & -6 & 0 \end{smallmatrix}\bigr]$~\cite[tr.~152]{vanderbei2014}. Khử $x_3 = 1 - x_1 - x_2$ và chọn $k = 1$ ($a_{13} = -2 = \min\{-2, 4, 0\}$, $x_4$ rời cơ sở cho $v$), công thức~\eqref{eq:m2_start_dict} cho từ điển khả thi:
-\[
 {\small
+\[
 \setlength{\arraycolsep}{2.2pt}
 \begin{array}{rcrcrcrcr}
   \xi &=& -2 &+& 2x_1 &+& 3x_2 &-& x_4 \\ \hline
   x_5 &=&  6 &-& 9x_1 &-& 7x_2 &+& x_4 \\
   x_6 &=&  2 &+& 3x_1 &-& 9x_2 &+& x_4 \\
   x_3 &=&  1 &-&  x_1 &-&  x_2 & &     .
-\end{array}}
-\]
+\end{array}
+\]}
 \textbf{Xoay bước 1:} Đưa $x_2$ (hệ số $+3$) vào cơ sở; tỉ số chặn $\min\{6/7, 2/9, 1\} = 2/9$ chọn $x_6$ rời cơ sở. Nhân toàn bảng với $9$ (bước trung gian lược bỏ ở~\cite[tr.~157]{vanderbei2014}):
-\[
 {\small
+\[
 \setlength{\arraycolsep}{2.2pt}
 \begin{array}{rcrcrcrcr}
   9\xi &=& -12 &+&  27x_1 &-& 3x_6 &-& 6x_4 \\ \hline
   9x_5 &=&  40 &-& 102x_1 &+& 7x_6 &+& 2x_4 \\
   9x_2 &=&   2 &+&   3x_1 &-&  x_6 &+&  x_4 \\
   9x_3 &=&   7 &-&  12x_1 &+&  x_6 &-&  x_4 .
-\end{array}}
-\]
+\end{array}
+\]}
 \textbf{Xoay bước 2:} Đưa $x_1$ vào cơ sở; $\min\{40/102, 7/12\} = 40/102$ chọn $x_5$ rời cơ sở. Nhân hai vế với $\mathrm{lcm}(51, 34, 102) = 102$ cho từ điển tối ưu nguyên~\cite[tr.~157]{vanderbei2014}:
-\begin{equation}
 {\small
+\begin{equation}
 \setlength{\arraycolsep}{2.2pt}
 \begin{array}{rcrcrcrcr}
   102\xi &=& -16 &-& 27x_5 &-& 13x_6 &-& 62x_4 \\ \hline
   102x_1 &=&  40 &-&  9x_5 &+&  7x_6 &+&  2x_4 \\
   102x_2 &=&  36 &-&  3x_5 &-&  9x_6 &+& 12x_4 \\
   102x_3 &=&  26 &+& 12x_5 &+&  2x_6 &-& 14x_4 .
-\end{array}}
+\end{array}
 \label{eq:m2_opt_102}
-\end{equation}
+\end{equation}}
 Từ~\eqref{eq:m2_opt_102}, ta đọc ngay $\optcol = (40, 36, 26)^T/102$, $\gameval = -16/102 \approx -0.1569$, và theo Bổ đề~\ref{lem:m2_dual_extraction} với $(x_4, x_5, x_6) \leftrightarrow (y_1, y_2, y_3)$ thu được $\optrow = (62, 27, 13)^T/102$.
 \end{example}
 
@@ -106,7 +110,7 @@ Số thực dấu phẩy động \texttt{float64} (mantissa $53$~bit) tích lũy
 \caption{IEDS + Exact Vanderbei Simplex Dictionary}
 \label{alg:m2_exact_simplex}
 \begin{algorithmic}[1]
-\REQUIRE Ma trận $\payoffmat \in \mathbb{Q}^{m \times n}$; cờ \texttt{use\_ieds}; quy tắc \texttt{rule} $\in \{\text{vanderbei}, \text{bland}\}$
+\REQUIRE $\payoffmat \in \mathbb{Q}^{m \times n}$, \texttt{use\_ieds}, \texttt{rule} $\in \{\text{vanderbei}, \text{bland}\}$
 \ENSURE Nghiệm chính xác $(\optcol, \optrow, \gameval)$ và lịch sử từ điển
 \IF{\texttt{use\_ieds}}
     \STATE $(\payoffmat_{\text{red}}, \mathcal{R}, \mathcal{C}) \leftarrow \textsc{IEDSReduce}(\payoffmat)$
@@ -115,7 +119,7 @@ Số thực dấu phẩy động \texttt{float64} (mantissa $53$~bit) tích lũy
 \ENDIF
 \IF{$|\mathcal{C}| = 1$}
     \STATE $i^* \leftarrow \arg\min_{i} (\payoffmat_{\text{red}})_{i,1}$; $\;\gameval \leftarrow (\payoffmat_{\text{red}})_{i^*,1}$
-    \STATE \RETURN $\textsc{LiftSolution}([1], e_{i^*}, \mathcal{R}, \mathcal{C}), \gameval$
+    \STATE \textbf{return} $\textsc{LiftSolution}([1], e_{i^*}, \mathcal{R}, \mathcal{C}), \gameval$
 \ENDIF
 \STATE Khử $x_{n'} = 1 - \sum_{j=1}^{n'-1} x_j$; chọn $k \leftarrow \arg\min_i (\payoffmat_{\text{red}})_{i, n'}$
 \STATE Xoay biến tự do $v$ với $x_{n'+k}$ và xóa dòng $v$ theo~\eqref{eq:m2_start_dict}
@@ -132,7 +136,7 @@ Số thực dấu phẩy động \texttt{float64} (mantissa $53$~bit) tích lũy
     \STATE $\mathcal{H} \leftarrow \mathcal{H} \cup \{\mathcal{B}\}$
 \ENDWHILE
 \STATE Đọc $\optcol_{\text{red}}$ từ $b$, $\optrow_{\text{red}}$ từ $-c_{n'+i}$, $\gameval \leftarrow z_0$
-\STATE \RETURN $\textsc{LiftSolution}(\optcol_{\text{red}}, \optrow_{\text{red}}, \mathcal{R}, \mathcal{C}), \gameval$
+\STATE \textbf{return} $\textsc{LiftSolution}(\optcol_{\text{red}}, \optrow_{\text{red}}, \mathcal{R}, \mathcal{C}), \gameval$
 \end{algorithmic}
 \end{algorithm}
 
@@ -172,6 +176,7 @@ Khi hai hàng (hoặc hai cột) bằng hệt nhau, thuật toán IEDS chỉ cho
 \caption{Nhật ký 5 Bước Khử Lặp IEDS cho Bài tập 11.3 ($4 \times 5 \to 2 \times 2$)}
 \label{tab:m2_ex11_3_steps}
 \setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}clllc@{}}
 \toprule
 \textbf{Bước} & \textbf{Loại} & \textbf{So sánh trên ma trận con hiện hành} & \textbf{Gán $0$} & \textbf{Cỡ} \\
@@ -182,7 +187,7 @@ Khi hai hàng (hoặc hai cột) bằng hệt nhau, thuật toán IEDS chỉ cho
 4 & $R_3$ & $R_3 = (3,-3,-2) \ge R_1 = (2,-4,-5)$ & $y_3^* = 0$ & $2 \times 3$ \\
 5 & $C_5$ & $C_5 = (-5,3)^T \le C_3 = (-4,6)^T$ & $x_5^* = 0$ & $2 \times 2$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[t]
@@ -201,7 +206,7 @@ Xét ma trận $4 \times 5$ của Bài tập~11.3~\cite[tr.~161]{vanderbei2014}:
  2 & -3 &  6 &  0 &  3
 \end{bmatrix}.
 \]
-Ban đầu chưa có hàng nào bị loại trên đủ $5$ cột (do tại $C_4$ có $-9 < -7$), chỉ có $C_4 \le C_1$. Việc xóa $C_4$ kích hoạt chuỗi khử xen kẽ duy nhất gồm $5$ bước (Bảng~\ref{tab:m2_ex11_3_steps}, Hình~\ref{fig:m2_ieds_ex11_3}), thu gọn $80\%$ số ô về lõi $2 \times 2$ trên $\{R_1, R_4\} \times \{C_2, C_3\}$ là $\payoffmat_{\mathrm{red}} = \bigl[\begin{smallmatrix} 2 & -4 \\ -3 & 6 \end{smallmatrix}\bigr]$. Giải $\payoffmat_{\mathrm{red}}$ cho $\optrow_{\mathrm{red}} = (3/5, 2/5)^T$, $\optcol_{\mathrm{red}} = (2/3, 1/3)^T$ và $\gameval = 0$, nâng về không gian gốc thành $\optrow = (3/5, 0, 0, 2/5)^T$ và $\optcol = (0, 2/3, 1/3, 0, 0)^T$ (thỏa $\payoffmat_{11.3}\optcol = (0, 2, 0, 0)^T \ge 0$ và $\payoffmat_{11.3}^T\optrow = (-14/5, 0, 0, -21/5, -9/5)^T \le 0$).
+Ban đầu chưa có hàng nào bị loại trên đủ $5$ cột (do tại $C_4$ có $-9 < -7$), chỉ có $C_4 \le C_1$. Việc xóa $C_4$ kích hoạt chuỗi khử xen kẽ duy nhất gồm $5$ bước (Bảng~\ref{tab:m2_ex11_3_steps}, Hình~\ref{fig:m2_ieds_ex11_3}), thu gọn $80\%$ số ô về lõi $2 \times 2$ trên $\{R_1, R_4\} \times \{C_2, C_3\}$ là $\payoffmat_{\mathrm{red}} = \bigl[\begin{smallmatrix} 2 & -4 \\ -3 & 6 \end{smallmatrix}\bigr]$. Giải $\payoffmat_{\mathrm{red}}$ cho $\optrow_{\mathrm{red}} = (3/5, 2/5)^T$, $\optcol_{\mathrm{red}} = (2/3, 1/3)^T$ và $\gameval = 0$, nâng về không gian gốc thành $\optrow = (3/5, 0, 0, 2/5)^T$ và $\optcol = (0, 2/3, 1/3, 0, 0)^T$ (thỏa $\payoffmat_{11.3}\optcol = (0, 2, 1, 0)^T \ge 0$ và $\payoffmat_{11.3}^T\optrow = (-14/5, 0, 0, -21/5, -9/5)^T \le 0$).
 
 % ------------------------------------------------------------------------------
 \subsection{Đánh giá Hiệu năng Thực nghiệm}
@@ -219,7 +224,8 @@ Ban đầu chưa có hàng nào bị loại trên đủ $5$ cột (do tại $C_4
 \footnotesize
 \caption{Đối chiếu Thời gian, Cỡ Bit Mẫu số và Sai số Yên ngựa ($3 \times 3 \to 100 \times 100$, Hạt giống \texttt{seed=42})}
 \label{tab:m2_benchmark}
-\setlength{\tabcolsep}{4.8pt}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcrrrrrrrrr@{}}
 \toprule
 \textbf{Họ dữ liệu} & \textbf{Cỡ $N$} & \textbf{Exact (ms)} & \textbf{Số xoay} & \textbf{Max Bits} & \textbf{Dư Exact} & \textbf{HiGHS (ms)} & \textbf{Dư HiGHS $\varepsilon$} & \textbf{IEDS+Exact (ms)} & \textbf{Cắt cặp (\%)} & \textbf{$|\gameval_{\mathrm{ex}} - \gameval_{\mathrm{sp}}|$} \\
@@ -238,7 +244,7 @@ Dominated & $30 \times 30$   & 163.42 & 27.0 & 42 & $0$ &  6.73 & $1.29 \times 1
 Dominated & $50 \times 50$   & 106.61 &  4.0 & 15 & $0$ &  6.66 & $1.29 \times 10^{-14}$ &  44.75 & 97.44 & $2.11 \times 10^{-15}$ \\
 Dominated & $100 \times 100$ & 830.61 & 10.0 & 28 & $0$ & 60.96 & $4.66 \times 10^{-15}$ & 122.63 & 99.36 & $6.66 \times 10^{-16}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 Bộ giải \texttt{vanderbei\_simplex} được đăng ký vào \texttt{src/core} để đối chiếu trực tiếp với bộ giải C++ \texttt{HiGHS}~\cite{huangfu2018} trên hai họ dữ liệu (\texttt{seed=42}, $N \in \{3, 5, 10, 20, 30, 50, 100\}$): \textbf{Uniform} ($a_{ij} \sim \mathcal{U}\{-50, 50\}$) và \textbf{Dominated} ($3$ vòng thống trị phân tầng quanh lõi $k \le 8$). Phần dư yên ngựa đo bởi $\varepsilon = |\max_j(\payoffmat^T \rowstrat)_j - \min_i(\payoffmat \colstrat)_i|$. Bảng~\ref{tab:m2_benchmark} và Hình~\ref{fig:m2_benchmark_scaling} cho thấy ba quy luật rõ nét:
