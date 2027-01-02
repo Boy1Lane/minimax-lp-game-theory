@@ -134,3 +134,13 @@ def _solve_scipy(payoff_matrix: Any, **kwargs: Any) -> GameSolution:
 
 
 register_solver("scipy", _solve_scipy)
+
+
+def _solve_vanderbei_simplex_lazy(payoff_matrix: Any, **kwargs: Any) -> GameSolution:
+    """Giải trò chơi ma trận bằng Vanderbei Simplex Dictionary phân số chính xác (TV2)."""
+    from src.m2_simplex_dominance.simplex_solver import solve_vanderbei_simplex
+
+    return solve_vanderbei_simplex(payoff_matrix, **kwargs)
+
+
+register_solver("vanderbei_simplex", _solve_vanderbei_simplex_lazy)

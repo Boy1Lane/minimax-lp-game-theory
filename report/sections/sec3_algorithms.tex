@@ -1,24 +1,249 @@
 % ==============================================================================
 % PHỤ TRÁCH: Thành viên 2 (nhánh tv2/simplex-dictionary-dominance)
 % PHẠM VI: Section 3 (Thuật toán Simplex Dictionary) + Exercise 11.3 + Benchmarks
-% ĐỊNH MỨC: ~3.5 - 4.0 trang
+% ĐỊNH MỨC: ~3.5 - 4.0 trang IEEEtran (2 cột)
 % ==============================================================================
 
 \section{Thuật toán Simplex Dictionary và Khử Chiến lược Bị Thống Trị}
 \label{sec:algorithms}
 
+Mục~\ref{sec:foundations} đã chỉ ra rằng việc tìm cân bằng $(\optcol, \optrow)$ của trò chơi ma trận $\payoffmat = [a_{ij}] \in \R^{m \times n}$ tương đương với giải cặp quy hoạch tuyến tính (LP) đối ngẫu~(11.3)--(11.4)~\cite{vanderbei2014,gale1951}. Khi triển khai bằng phương pháp đơn hình dạng từ điển (\emph{Simplex dictionary})~\cite{dantzig1963,vanderbei2014}, bài toán đặt ra ba vấn đề thuật toán: (i)~chuẩn hóa đồng thời ràng buộc đẳng thức đơn hình và biến mục tiêu tự do dấu, (ii)~triệt tiêu sai số dấu phẩy động IEEE-754 và hiện tượng lặp vòng ở đỉnh suy biến, và (iii)~cắt tỉa không gian chiến lược bị thống trị trước khi xoay đơn hình. Mục này xây dựng bộ giải từ điển hữu tỷ chính xác từ đầu, chứng minh định lý khử thống trị lặp (IEDS) cho Bài tập~11.3 và đánh giá thực nghiệm từ $3 \times 3$ đến $100 \times 100$.
+
+% ------------------------------------------------------------------------------
 \subsection{Chuẩn hóa Bài toán LP Trò chơi về Dạng Từ điển}
-% TODO [TV2]: Sec 3 (tr. 155-157): xử lý 2 điểm phi chuẩn:
-% (1) khử ràng buộc đẳng thức e^T x = 1 và tái sử dụng x_n làm biến bù;
-% (2) xoay biến tự do v vào cơ sở (tránh chia 0) rồi loại bỏ hàng v = \xi.
+\label{subsec:m2_normalization}
 
+Theo quy ước của Vanderbei~\cite{vanderbei2014}, $a_{ij}$ là khoản chi trả từ Người chơi Hàng ($\rowstrat \in \simplex{m}$, Minimizer) sang Người chơi Cột ($\colstrat \in \simplex{n}$, Maximizer). LP gốc của Người chơi Cột là:
+\begin{equation}
+\max \; v \quad \text{s.t.} \quad -\sum_{j=1}^{n} a_{ij} x_j + v \le 0 \; (i = 1..m), \;\; \sum_{j=1}^{n} x_j = 1, \;\; \colstrat \ge 0, \;\; v \in \R.
+\label{eq:m2_primal_game_lp}
+\end{equation}
+Khi $n = 1$, nghiệm duy nhất là $\optcol = [1]$, $\gameval = \min_i a_{i1}$ và $\optrow = e_{i^*}$. Với $n \ge 2$, ta khử hai yếu tố phi chuẩn của~\eqref{eq:m2_primal_game_lp} qua hai bước:
+
+\textbf{Bước 1 (Khử đẳng thức và tái sử dụng $x_n$):} Giải $x_n = 1 - \sum_{j=1}^{n-1} x_j$. Ràng buộc $x_n \ge 0$ trở thành $\sum_{j=1}^{n-1} x_j \le 1$ với chính $x_n$ là biến bù (\emph{slack variable}). Thế $x_n$ vào $m$ bất đẳng thức hàng và thêm $m$ biến bù hàng $x_{n+1}, \dots, x_{n+m} \ge 0$, ta có từ điển:
+\begin{equation}
+\begin{aligned}
+\xi &= v, \qquad x_n = 1 - \sum_{j=1}^{n-1} x_j, \\
+x_{n+i} &= a_{in} - \sum_{j=1}^{n-1} (a_{in} - a_{ij}) x_j - v, \quad i = 1, \dots, m.
+\end{aligned}
+\label{eq:m2_dict_with_v}
+\end{equation}
+
+\textbf{Bước 2 (Xoay biến tự do $v$ vào cơ sở và xóa dòng $v$):} Do $v$ không bị chặn dấu, một khi vào cơ sở $v$ sẽ không bao giờ rời cơ sở. Ta xoay $v$ vào cơ sở thay cho một biến bù hàng $x_{n+k}$ ($k \in \{1..m\}$; không chọn $x_n$ vì hệ số của $v$ ở dòng $x_n$ bằng~$0$), sau đó bỏ hẳn dòng $v = \xi$.
+
+\begin{lemma}[Tính khả thi tức thời của từ điển khởi tạo]
+\label{lem:m2_instant_feasibility}
+Nếu chọn biến ra $x_{n+k}$ với $k \in \arg\min_{1 \le i \le m} a_{in}$, phép thế $v$ vào~\eqref{eq:m2_dict_with_v} sinh từ điển $m \times n$:
+\begin{equation}
+\begin{aligned}
+\xi &= a_{kn} + \sum_{j=1}^{n-1} (a_{kj} - a_{kn}) x_j - x_{n+k}, \\
+x_{n+i} &= (a_{in} - a_{kn}) + \sum_{j=1}^{n-1} \bigl[(a_{ij} - a_{in}) - (a_{kj} - a_{kn})\bigr] x_j + x_{n+k}, \\
+x_n &= 1 - \sum_{j=1}^{n-1} x_j \qquad (\forall i \in \{1, \dots, m\} \setminus \{k\}),
+\end{aligned}
+\label{eq:m2_start_dict}
+\end{equation}
+luôn khả thi gốc ngay lập tức với mọi ma trận $\payoffmat \in \R^{m \times n}$.
+\end{lemma}
+
+\begin{proof}
+Rút $v = a_{kn} + \sum_{j=1}^{n-1}(a_{kj}-a_{kn})x_j - x_{n+k}$ từ dòng $x_{n+k}$ của~\eqref{eq:m2_dict_with_v} và thế vào các dòng còn lại cho đúng~\eqref{eq:m2_start_dict}. Vì $a_{kn} = \min_i a_{in}$ nên mọi hằng số tự do $a_{in} - a_{kn} \ge 0$ ($i \ne k$) và $b_n = 1 > 0$, tức từ điển khả thi tại đỉnh thuần $x_n = 1$ mà không cần Pha~I.
+\end{proof}
+
+\begin{lemma}[Bất biến đối ngẫu và đọc $\optrow$ từ dòng $\xi$]
+\label{lem:m2_dual_extraction}
+Tại mọi từ điển suy ra từ~\eqref{eq:m2_start_dict} có dòng mục tiêu $\xi = z_0 + \sum_{q \in \mathcal{N}} c_q x_q$, đặt $\tilde{y}_i = -c_{n+i}$ nếu $x_{n+i} \in \mathcal{N}$ và $\tilde{y}_i = 0$ nếu $x_{n+i} \in \mathcal{B}$ ($i=1..m$). Khi đó $\sum_{i=1}^m \tilde{y}_i = 1$; tại từ điển tối ưu ($c_q \le 0, \forall q \in \mathcal{N}$), $\optrow = \tilde{\rowstrat}$ là chiến lược tối ưu của Người chơi Hàng.
+\end{lemma}
+
+\begin{proof}
+Từ~\eqref{eq:m2_dict_with_v}, mọi biểu diễn của $\xi = v$ theo cơ sở hiện hành đều là tổ hợp tuyến tính duy nhất $v = \sum_{i=1}^m \tilde{y}_i \bigl(a_{in} - \sum_{j=1}^{n-1}(a_{in}-a_{ij})x_j - x_{n+i}\bigr) + \mu\bigl(1 - \sum_{j=1}^n x_j\bigr)$ triệt tiêu các biến cơ sở và giữ hệ số của $v$ bằng~$1$. Cân bằng hệ số của $v$ từ $x_{n+i} + v$ cho $\sum_{i=1}^m \tilde{y}_i = 1$, $z_0 = \sum_{i=1}^m \tilde{y}_i a_{in} + \mu$ và hệ số của $x_j$ ($j=1..n$) bằng $(\payoffmat^T \tilde{\rowstrat})_j - z_0$. Khi đạt tối ưu ($c_q \le 0$), ta có $\tilde{y}_i = -c_{n+i} \ge 0$ (nên $\tilde{\rowstrat} \in \simplex{m}$) và $\payoffmat^T \tilde{\rowstrat} \le z_0 \ones$. Kết hợp $\payoffmat \optcol \ge z_0 \ones$, Đối ngẫu Mạnh suy ra $\gameval = z_0$ và $\optrow = \tilde{\rowstrat}$.
+\end{proof}
+
+\begin{example}[Chuỗi từ điển Altered Paper--Scissors--Rock]
+Xét ma trận $\payoffmat = \bigl[\begin{smallmatrix} 0 & 1 & -2 \\ -3 & 0 & 4 \\ 5 & -6 & 0 \end{smallmatrix}\bigr]$~\cite[tr.~152]{vanderbei2014}. Khử $x_3 = 1 - x_1 - x_2$ và chọn $k = 1$ ($a_{13} = -2 = \min\{-2, 4, 0\}$, $x_4$ rời cơ sở cho $v$), công thức~\eqref{eq:m2_start_dict} cho từ điển khả thi:
+\[
+{\small
+\setlength{\arraycolsep}{2.2pt}
+\begin{array}{rcrcrcrcr}
+  \xi &=& -2 &+& 2x_1 &+& 3x_2 &-& x_4 \\ \hline
+  x_5 &=&  6 &-& 9x_1 &-& 7x_2 &+& x_4 \\
+  x_6 &=&  2 &+& 3x_1 &-& 9x_2 &+& x_4 \\
+  x_3 &=&  1 &-&  x_1 &-&  x_2 & &     .
+\end{array}}
+\]
+\textbf{Xoay bước 1:} Đưa $x_2$ (hệ số $+3$) vào cơ sở; tỉ số chặn $\min\{6/7, 2/9, 1\} = 2/9$ chọn $x_6$ rời cơ sở. Nhân toàn bảng với $9$ (bước trung gian lược bỏ ở~\cite[tr.~157]{vanderbei2014}):
+\[
+{\small
+\setlength{\arraycolsep}{2.2pt}
+\begin{array}{rcrcrcrcr}
+  9\xi &=& -12 &+&  27x_1 &-& 3x_6 &-& 6x_4 \\ \hline
+  9x_5 &=&  40 &-& 102x_1 &+& 7x_6 &+& 2x_4 \\
+  9x_2 &=&   2 &+&   3x_1 &-&  x_6 &+&  x_4 \\
+  9x_3 &=&   7 &-&  12x_1 &+&  x_6 &-&  x_4 .
+\end{array}}
+\]
+\textbf{Xoay bước 2:} Đưa $x_1$ vào cơ sở; $\min\{40/102, 7/12\} = 40/102$ chọn $x_5$ rời cơ sở. Nhân hai vế với $\mathrm{lcm}(51, 34, 102) = 102$ cho từ điển tối ưu nguyên~\cite[tr.~157]{vanderbei2014}:
+\begin{equation}
+{\small
+\setlength{\arraycolsep}{2.2pt}
+\begin{array}{rcrcrcrcr}
+  102\xi &=& -16 &-& 27x_5 &-& 13x_6 &-& 62x_4 \\ \hline
+  102x_1 &=&  40 &-&  9x_5 &+&  7x_6 &+&  2x_4 \\
+  102x_2 &=&  36 &-&  3x_5 &-&  9x_6 &+& 12x_4 \\
+  102x_3 &=&  26 &+& 12x_5 &+&  2x_6 &-& 14x_4 .
+\end{array}}
+\label{eq:m2_opt_102}
+\end{equation}
+Từ~\eqref{eq:m2_opt_102}, ta đọc ngay $\optcol = (40, 36, 26)^T/102$, $\gameval = -16/102 \approx -0.1569$, và theo Bổ đề~\ref{lem:m2_dual_extraction} với $(x_4, x_5, x_6) \leftrightarrow (y_1, y_2, y_3)$ thu được $\optrow = (62, 27, 13)^T/102$.
+\end{example}
+
+% ------------------------------------------------------------------------------
 \subsection{Cài đặt Thuật toán Simplex Hữu tỷ Chính xác (Exact Fraction)}
-% TODO [TV2]: Trình bày mã giả (algorithmic), xử lý Phase I & Bland's rule chống lặp vòng,
-% tái hiện bảng từ điển Altered PSR tới bảng nhân hệ số 102 (tr. 157) và đọc y* qua tính bù yếu.
+\label{subsec:m2_exact_simplex}
 
+Số thực dấu phẩy động \texttt{float64} (mantissa $53$~bit) tích lũy sai số làm tròn qua phép khử $D'_{iq} = D_{iq} + D_{ip}D'_{rq}$, khiến chi phí rút gọn thực sự bằng~$0$ dễ lệch thành $+10^{-16}$ và gây xoay giả trên đỉnh suy biến. Mô-đun \texttt{src/m2\_simplex\_dominance} cài đặt toàn bộ từ điển bằng kiểu hữu tỷ tối giản \texttt{fractions.Fraction} ($p/q \in \mathbb{Q}, \gcd(|p|,q)=1$), đảm bảo mọi phép xét dấu $c_q > 0$, $D_{ip} < 0$ chính xác tuyệt đối không cần ngưỡng $\epsilon$.
+
+\begin{algorithm}[t]
+\caption{IEDS + Exact Vanderbei Simplex Dictionary}
+\label{alg:m2_exact_simplex}
+\begin{algorithmic}[1]
+\REQUIRE Ma trận $\payoffmat \in \mathbb{Q}^{m \times n}$; cờ \texttt{use\_ieds}; quy tắc \texttt{rule} $\in \{\text{vanderbei}, \text{bland}\}$
+\ENSURE Nghiệm chính xác $(\optcol, \optrow, \gameval)$ và lịch sử từ điển
+\IF{\texttt{use\_ieds}}
+    \STATE $(\payoffmat_{\text{red}}, \mathcal{R}, \mathcal{C}) \leftarrow \textsc{IEDSReduce}(\payoffmat)$
+\ELSE
+    \STATE $(\payoffmat_{\text{red}}, \mathcal{R}, \mathcal{C}) \leftarrow (\payoffmat, \{1..m\}, \{1..n\})$
+\ENDIF
+\IF{$|\mathcal{C}| = 1$}
+    \STATE $i^* \leftarrow \arg\min_{i} (\payoffmat_{\text{red}})_{i,1}$; $\;\gameval \leftarrow (\payoffmat_{\text{red}})_{i^*,1}$
+    \STATE \RETURN $\textsc{LiftSolution}([1], e_{i^*}, \mathcal{R}, \mathcal{C}), \gameval$
+\ENDIF
+\STATE Khử $x_{n'} = 1 - \sum_{j=1}^{n'-1} x_j$; chọn $k \leftarrow \arg\min_i (\payoffmat_{\text{red}})_{i, n'}$
+\STATE Xoay biến tự do $v$ với $x_{n'+k}$ và xóa dòng $v$ theo~\eqref{eq:m2_start_dict}
+\IF{$\min_i b_i < 0$}
+    \STATE Xoay biến phụ $x_0 \ge 0$ vào hàng $\arg\min_i b_i$, tối ưu $\xi_{\text{aux}} = -x_0$ (Pha~I) rồi khôi phục $\xi$ gốc
+\ENDIF
+\STATE $\mathcal{H} \leftarrow \{\mathcal{B}\}$; $\;\texttt{cur\_rule} \leftarrow \texttt{rule}$
+\WHILE{$\exists q \in \mathcal{N} : c_q > 0$}
+    \STATE Chọn cột vào $p$ theo \texttt{cur\_rule} và hàng ra $r \leftarrow \arg\min_{i : D_{ip} < 0} (b_i / (-D_{ip}))$ (phá hòa chỉ số nhỏ nhất)
+    \STATE Thực hiện phép xoay phân số chính xác $\textsc{Pivot}(p, r)$
+    \IF{$\mathcal{B} \in \mathcal{H}$ \textbf{hoặc} suy biến kéo dài}
+        \STATE $\texttt{cur\_rule} \leftarrow \text{bland}$
+    \ENDIF
+    \STATE $\mathcal{H} \leftarrow \mathcal{H} \cup \{\mathcal{B}\}$
+\ENDWHILE
+\STATE Đọc $\optcol_{\text{red}}$ từ $b$, $\optrow_{\text{red}}$ từ $-c_{n'+i}$, $\gameval \leftarrow z_0$
+\STATE \RETURN $\textsc{LiftSolution}(\optcol_{\text{red}}, \optrow_{\text{red}}, \mathcal{R}, \mathcal{C}), \gameval$
+\end{algorithmic}
+\end{algorithm}
+
+Thuật toán~\ref{alg:m2_exact_simplex} tích hợp hai cơ chế tổng quát hóa:
+\begin{itemize}
+\item \textbf{Pha~I tổng quát ($x_0 \ge 0$):} Dù Bổ đề~\ref{lem:m2_instant_feasibility} luôn sinh từ điển khả thi khi chọn $k = \arg\min_i a_{in}$, bộ giải vẫn hỗ trợ Pha~I đầy đủ (khi giải LP tổng quát hoặc khi người dùng ép chọn biến ra khác trên trang Demo). Nếu $\min_i b_i < 0$, cột $x_0$ hệ số $+1$ được thêm vào mọi hàng với mục tiêu $\xi_{\mathrm{aux}} = -x_0$ và xoay vào hàng có $b_r$ âm nhất. Khi đạt $\xi_{\mathrm{aux}}^* = 0$, nếu $x_0 = 0$ còn trong cơ sở thì một phép xoay suy biến sẽ đẩy $x_0$ ra phi cơ sở trước khi xóa cột $x_0$ và thế ngược cơ sở hiện tại vào hàm mục tiêu gốc.
+\item \textbf{Quy tắc Bland chống lặp vòng:} Trên đỉnh suy biến ($\Delta \xi = 0$), quy tắc hệ số lớn nhất có thể lặp chu trình $6$ bước như ví dụ Beale/Chvátal~\cite{beale1955,chvatal1983}. Bộ giải cài đặt quy tắc Bland~\cite{bland1977} (ưu tiên mã định danh nhỏ nhất cho cả biến vào và biến ra, trong đó $x_0$ mang mã~$0$ nên luôn được ưu tiên thoát khỏi cơ sở ở Pha~I) và tự động chuyển sang Bland nếu phát hiện tập cơ sở $\mathcal{B}$ lặp lại.
+\end{itemize}
+Theo quy tắc Cramer và bất đẳng thức Hadamard, mọi mẫu số tại cơ sở cỡ $k \le \min(m, n)$ là ước của định thức cơ sở với cỡ bit $B = \mathcal{O}(k \log(k \|\payoffmat\|_\infty))$. Phép xoay bỏ qua các hàng có $D_{ip} = 0$ và cột có $D'_{rq} = 0$, tốn chi phí $\mathcal{O}(m n \cdot M(B))$ mỗi bước với $M(B)$ là chi phí số học và rút gọn $\gcd$ trên số nguyên $B$~bit.
+
+% ------------------------------------------------------------------------------
 \subsection{Khử Chiến lược Bị Thống Trị Lặp (Bài tập 11.3)}
-% TODO [TV2]: Chứng minh Ex 11.3(a)-(b), trình bày thuật toán IEDS và giải ma trận 4x5 -> 2x2.
+\label{subsec:m2_dominance}
 
+Trong Bài tập~11.3~\cite[tr.~161]{vanderbei2014}, Vanderbei định nghĩa hàng $r$ \emph{thống trị} hàng $s$ nếu $a_{rj} \ge a_{sj}$ ($\forall j$), và cột $r$ \emph{thống trị} cột $s$ nếu $a_{ir} \ge a_{is}$ ($\forall i$). Do $a_{ij}$ là tiền Hàng trả cho Cột, cùng bất đẳng thức $\ge$ dẫn tới hai chiều loại bỏ đối lập nhau:
+
+\begin{theorem}[Khử hàng và cột thống trị --- Bài tập 11.3]
+\label{thm:m2_ex11_3}
+Cho trò chơi ma trận $\payoffmat = [a_{ij}] \in \R^{m \times n}$:
+\begin{enumerate}
+\item[(a)] Nếu $a_{rj} \ge a_{sj}$ với mọi $j = 1..n$ ($r \ne s$), tồn tại chiến lược tối ưu $\optrow \in \simplex{m}$ của Người chơi Hàng với $y_r^* = 0$.
+\item[(b)] Nếu $a_{ir} \ge a_{is}$ với mọi $i = 1..m$ ($r \ne s$), tồn tại chiến lược tối ưu $\optcol \in \simplex{n}$ của Người chơi Cột với $x_s^* = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(a)} Gọi $\hat{\rowstrat} \in \simplex{m}$ là một chiến lược tối ưu của Người chơi Hàng ($\max_{\colstrat} \hat{\rowstrat}^T \payoffmat \colstrat = \gameval$). Nếu $\hat{y}_r > 0$, xây dựng $\optrow$ bằng cách chuyển xác suất từ hàng $r$ sang hàng $s$: $y_r^* = 0$, $y_s^* = \hat{y}_s + \hat{y}_r$, và $y_i^* = \hat{y}_i$ ($\forall i \notin \{r, s\}$). Khi đó $\optrow \in \simplex{m}$, và với mọi cột $j$: $(\payoffmat^T \optrow)_j - (\payoffmat^T \hat{\rowstrat})_j = \hat{y}_r(a_{sj} - a_{rj}) \le 0$. Nhân với $\colstrat \in \simplex{n}$ bất kỳ cho $(\optrow)^T \payoffmat \colstrat \le \hat{\rowstrat}^T \payoffmat \colstrat$, suy ra $\max_{\colstrat} (\optrow)^T \payoffmat \colstrat \le \gameval$. Kết hợp tính cực tiểu của $\gameval$, đẳng thức phải xảy ra nên $\optrow$ tối ưu với $y_r^* = 0$.
+
+\textbf{(b)} Tương tự, lấy $\hat{\colstrat} \in \simplex{n}$ tối ưu cho Người chơi Cột. Nếu $\hat{x}_s > 0$, đặt $x_s^* = 0$, $x_r^* = \hat{x}_r + \hat{x}_s$, $x_j^* = \hat{x}_j$ ($j \notin \{r, s\}$). Với mọi hàng $i$: $(\payoffmat \optcol)_i - (\payoffmat \hat{\colstrat})_i = \hat{x}_s(a_{ir} - a_{is}) \ge 0$, kéo theo $\min_{\rowstrat} \rowstrat^T \payoffmat \optcol \ge \gameval$, nên $\optcol$ tối ưu với $x_s^* = 0$.
+\end{proof}
+
+Khi hai hàng (hoặc hai cột) bằng hệt nhau, thuật toán IEDS chỉ cho phép loại bản sao có chỉ số lớn hơn ($r > s$) và không dùng chiến lược đã đánh dấu loại làm phần tử thống trị trong cùng vòng quét, đảm bảo bảo toàn cân bằng và làm nền tảng cho phép rút gọn ở Mục~\ref{sec:kuhn_poker} và Bài tập~11.9 (Mục~\ref{sec:classic_benchmarks}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Nhật ký 5 Bước Khử Lặp IEDS cho Bài tập 11.3 ($4 \times 5 \to 2 \times 2$)}
+\label{tab:m2_ex11_3_steps}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}clllc@{}}
+\toprule
+\textbf{Bước} & \textbf{Loại} & \textbf{So sánh trên ma trận con hiện hành} & \textbf{Gán $0$} & \textbf{Cỡ} \\
+\midrule
+1 & $C_4$ & $C_4 = (-7,-9,-8,0)^T \le C_1 = (-6,0,-7,2)^T$ & $x_4^* = 0$ & $4 \times 4$ \\
+2 & $R_2$ & $R_2 = (0,4,-2,-1) \ge R_1 = (-6,2,-4,-5)$ & $y_2^* = 0$ & $3 \times 4$ \\
+3 & $C_1$ & $C_1 = (-6,-7,2)^T \le C_3 = (-4,-3,6)^T$ & $x_1^* = 0$ & $3 \times 3$ \\
+4 & $R_3$ & $R_3 = (3,-3,-2) \ge R_1 = (2,-4,-5)$ & $y_3^* = 0$ & $2 \times 3$ \\
+5 & $C_5$ & $C_5 = (-5,3)^T \le C_3 = (-4,6)^T$ & $x_5^* = 0$ & $2 \times 2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m2/fig_m2_ieds_ex11_3.pdf}
+\caption{Chuỗi khử xen kẽ 5 bước của Bài tập~11.3 thu gọn ma trận $4 \times 5$ về lõi $2 \times 2$ trên $\{R_1, R_4\} \times \{C_2, C_3\}$ với $\gameval = 0$.}
+\label{fig:m2_ieds_ex11_3}
+\end{figure}
+
+Xét ma trận $4 \times 5$ của Bài tập~11.3~\cite[tr.~161]{vanderbei2014}:
+\[
+\payoffmat_{11.3} = \begin{bmatrix}
+-6 &  2 & -4 & -7 & -5 \\
+ 0 &  4 & -2 & -9 & -1 \\
+-7 &  3 & -3 & -8 & -2 \\
+ 2 & -3 &  6 &  0 &  3
+\end{bmatrix}.
+\]
+Ban đầu chưa có hàng nào bị loại trên đủ $5$ cột (do tại $C_4$ có $-9 < -7$), chỉ có $C_4 \le C_1$. Việc xóa $C_4$ kích hoạt chuỗi khử xen kẽ duy nhất gồm $5$ bước (Bảng~\ref{tab:m2_ex11_3_steps}, Hình~\ref{fig:m2_ieds_ex11_3}), thu gọn $80\%$ số ô về lõi $2 \times 2$ trên $\{R_1, R_4\} \times \{C_2, C_3\}$ là $\payoffmat_{\mathrm{red}} = \bigl[\begin{smallmatrix} 2 & -4 \\ -3 & 6 \end{smallmatrix}\bigr]$. Giải $\payoffmat_{\mathrm{red}}$ cho $\optrow_{\mathrm{red}} = (3/5, 2/5)^T$, $\optcol_{\mathrm{red}} = (2/3, 1/3)^T$ và $\gameval = 0$, nâng về không gian gốc thành $\optrow = (3/5, 0, 0, 2/5)^T$ và $\optcol = (0, 2/3, 1/3, 0, 0)^T$ (thỏa $\payoffmat_{11.3}\optcol = (0, 2, 0, 0)^T \ge 0$ và $\payoffmat_{11.3}^T\optrow = (-14/5, 0, 0, -21/5, -9/5)^T \le 0$).
+
+% ------------------------------------------------------------------------------
 \subsection{Đánh giá Hiệu năng Thực nghiệm}
-% TODO [TV2]: Bảng & biểu đồ benchmark từ figures/m2/ so sánh Exact Simplex vs. SciPy HiGHS vs. IEDS+Solver.
-Nội dung chi tiết mục này do Thành viên 2 biên soạn trên nhánh \texttt{tv2/simplex-dictionary-dominance}.
+\label{subsec:m2_benchmark}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{m2/fig_m2_benchmark_scaling.pdf}
+\caption{Benchmark từ $3 \times 3$ đến $100 \times 100$ (\texttt{seed=42}): (a)~Thời gian giải LP trung bình (log--log) giữa \texttt{vanderbei\_simplex} (\texttt{Fraction}), \texttt{SciPy HiGHS} và \texttt{IEDS + Exact}; (b)~Tăng trưởng cỡ bit mẫu số cực đại vượt ngưỡng 53-bit của \texttt{float64} và số bước xoay Simplex.}
+\label{fig:m2_benchmark_scaling}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Đối chiếu Thời gian, Cỡ Bit Mẫu số và Sai số Yên ngựa ($3 \times 3 \to 100 \times 100$, Hạt giống \texttt{seed=42})}
+\label{tab:m2_benchmark}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}lcrrrrrrrrr@{}}
+\toprule
+\textbf{Họ dữ liệu} & \textbf{Cỡ $N$} & \textbf{Exact (ms)} & \textbf{Số xoay} & \textbf{Max Bits} & \textbf{Dư Exact} & \textbf{HiGHS (ms)} & \textbf{Dư HiGHS $\varepsilon$} & \textbf{IEDS+Exact (ms)} & \textbf{Cắt cặp (\%)} & \textbf{$|\gameval_{\mathrm{ex}} - \gameval_{\mathrm{sp}}|$} \\
+\midrule
+Uniform & $3 \times 3$     &     0.37 &   1.5 &  13 & $0$ &  4.10 & $3.55 \times 10^{-15}$ &     0.33 & 50.00 & $1.78 \times 10^{-15}$ \\
+Uniform & $5 \times 5$     &     1.43 &   4.0 &  20 & $0$ &  5.13 & $2.84 \times 10^{-14}$ &     1.16 & 35.50 & $3.55 \times 10^{-15}$ \\
+Uniform & $10 \times 10$   &    15.86 &   8.9 &  53 & $0$ & 13.94 & $2.06 \times 10^{-13}$ &    18.39 &  0.00 & $3.11 \times 10^{-14}$ \\
+Uniform & $20 \times 20$   &    98.05 &  23.5 &  92 & $0$ & 14.31 & $7.55 \times 10^{-14}$ &   108.76 &  0.00 & $1.60 \times 10^{-14}$ \\
+Uniform & $30 \times 30$   &   570.65 &  43.3 & 135 & $0$ & 18.37 & $9.13 \times 10^{-13}$ &   597.02 &  0.00 & $2.68 \times 10^{-14}$ \\
+Uniform & $50 \times 50$   &  3961.21 &  93.0 & 212 & $0$ &  9.33 & $7.40 \times 10^{-13}$ &  3988.04 &  0.00 & $7.26 \times 10^{-14}$ \\
+Uniform & $100 \times 100$ & 94565.67 & 301.0 & 433 & $0$ & 25.02 & $4.47 \times 10^{-12}$ & 94692.85 &  0.00 & $3.50 \times 10^{-13}$ \\
+\midrule
+Dominated & $10 \times 10$   &   3.48 &  3.6 & 20 & $0$ &  6.72 & $1.15 \times 10^{-14}$ &   1.21 & 98.25 & $3.55 \times 10^{-15}$ \\
+Dominated & $20 \times 20$   & 116.55 & 20.8 & 38 & $0$ & 14.97 & $3.11 \times 10^{-15}$ &  12.72 & 97.38 & $1.78 \times 10^{-15}$ \\
+Dominated & $30 \times 30$   & 163.42 & 27.0 & 42 & $0$ &  6.73 & $1.29 \times 10^{-14}$ &  13.32 & 96.31 & $3.55 \times 10^{-15}$ \\
+Dominated & $50 \times 50$   & 106.61 &  4.0 & 15 & $0$ &  6.66 & $1.29 \times 10^{-14}$ &  44.75 & 97.44 & $2.11 \times 10^{-15}$ \\
+Dominated & $100 \times 100$ & 830.61 & 10.0 & 28 & $0$ & 60.96 & $4.66 \times 10^{-15}$ & 122.63 & 99.36 & $6.66 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Bộ giải \texttt{vanderbei\_simplex} được đăng ký vào \texttt{src/core} để đối chiếu trực tiếp với bộ giải C++ \texttt{HiGHS}~\cite{huangfu2018} trên hai họ dữ liệu (\texttt{seed=42}, $N \in \{3, 5, 10, 20, 30, 50, 100\}$): \textbf{Uniform} ($a_{ij} \sim \mathcal{U}\{-50, 50\}$) và \textbf{Dominated} ($3$ vòng thống trị phân tầng quanh lõi $k \le 8$). Phần dư yên ngựa đo bởi $\varepsilon = |\max_j(\payoffmat^T \rowstrat)_j - \min_i(\payoffmat \colstrat)_i|$. Bảng~\ref{tab:m2_benchmark} và Hình~\ref{fig:m2_benchmark_scaling} cho thấy ba quy luật rõ nét:
+\begin{enumerate}
+\item \textbf{Ưu thế quy mô nhỏ và giao điểm 53-bit tại $N = 10$:} Với $N \le 5$, \texttt{Exact Simplex} nhanh hơn \texttt{HiGHS} từ $3.6\text{--}11.1$ lần ($0.37$~ms ở $3 \times 3$) nhờ không tốn chi phí dựng ma trận khối C++. Đúng tại $N = 10$, mẫu số phân số chạm mức $B = 53$~bit (ngưỡng mantissa \texttt{float64}) và hai đường thời gian giao cắt ($15.86$~ms so với $13.94$~ms).
+\item \textbf{Phình cỡ bit trên ma trận đặc và độ chính xác tuyệt đối:} Trên họ \textbf{Uniform} $100 \times 100$, xác suất có chiến lược bị thống trị bằng~$0\%$; \texttt{Exact Simplex} xoay $301$ bước với mẫu số vọt lên $433$~bit ($\approx 131$ chữ số thập phân, mất $94.57$~s so với $25.02$~ms của \texttt{HiGHS}), nhưng bảo toàn phần dư yên ngựa $\varepsilon \equiv 0$ tuyệt đối (trong khi $\varepsilon$ của \texttt{HiGHS} tăng lên $4.47 \times 10^{-12}$).
+\item \textbf{Gia tốc nhờ cắt tỉa IEDS:} Trên họ \textbf{Dominated}, phép quét IEDS theo lô loại bỏ $96.31\%\text{--}99.36\%$ số cặp chiến lược ($100 \times 100 \to 8 \times 8$), kìm hãm cỡ bit ở $B \le 28$~bit và giúp \texttt{IEDS + Exact} tăng tốc tới $12.3\times$ ở $30 \times 30$ ($13.32$~ms) và $6.8\times$ ở $100 \times 100$ ($122.63$~ms, nhanh gấp $771$ lần ma trận đặc $100 \times 100$). Toàn bộ quá trình khử thống trị và xoay từ điển phân số được trực quan hóa từng bước trên trang Demo \emph{Simplex \& Dominance Stepper}.
+\end{enumerate}
